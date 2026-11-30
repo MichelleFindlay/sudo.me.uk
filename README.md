@@ -1,6 +1,6 @@
 # sudo.me.uk
 
-A stupid little ASCII terminal simulator that destroys a procedurally generated city 99 different ways. Pick your poison, watch the chaos animate in glorious green-on-black monospace, then hit reset and do it again.
+A stupid little ASCII terminal simulator that destroys a procedurally generated city 103 different ways. Pick your poison, watch the chaos animate in glorious green-on-black monospace, then hit reset and do it again.
 
 🔗 **Live:** [sudo.me.uk](https://sudo.me.uk)
 
@@ -12,7 +12,7 @@ No backend logic, no database, no point. Just a page that renders everything as 
 
 ## Methods
 
-All 99 methods, in picker order. Each has a real, shareable URL at `?m=<#>`.
+All 103 methods, in picker order. The four in the Christmas section only appear in the picker from 15 November to 31 December every year (by the visitor's own date); out of season RANDOM skips them too, but their `?m=` links still work. Each has a real, shareable URL at `?m=<#>`.
 
 | # | Method | Category | What happens |
 |---|--------|----------|---------------|
@@ -115,12 +115,83 @@ All 99 methods, in picker order. Each has a real, shareable URL at `?m=<#>`.
 | 96 | Doom Music | Movie/game | A riff with no off switch: the street headbangs, demons climb out to mosh, every breakdown knocks a storey off the skyline, and the world ends twice |
 | 97 | Big Bird | Whimsical | A very large, very friendly yellow bird teaches sharing, the letter B and counting to ten. Brought to you by the letter D, and the number zero |
 | 98 | Grimace | Whimsical | A limited-time purple shake, a city of dramatically posed people, and a round purple friend who turns the whole planet purple. Happy birthday, Earth |
+| 99 | Jingle Impact | Christmas | Santa comes down out of the sky like an asteroid: a red streak, then a fireball with him in it (still waving, presents shaking loose), then impact. A white flash, a shockwave and a crater; the buildings nearest the impact are flattened and about half of those further out. Santa climbs out of the crater: "Well, that's the naughty list sorted" |
+| 100 | The Snowman | Christmas | A snowman and a boy in pyjamas fly hand in hand over the city. The snowman looks down ("OH NO"), and they tumble out of the sky and crash into the city in a burst of snow, flattening the buildings where they land and some around them. All that's left is a hat, a tangerine, a lot of loose snow, and a boy who wants to go again |
+| 101 | Polar Express | Christmas | A steam train screeches to a halt outside the first house on the street, wobbles, falls over, and rolls end over end through the city, flattening some of the buildings in its way and bouncing past the rest, until it comes to rest upside down at the far end of town, running a little behind schedule |
+| 102 | Spirited | Christmas | Follows the plot of the "Good Afternoon" number (the phrase only, none of the song's lyrics). On a painfully polite Victorian street, a ghost explains to his guest that "good afternoon" is the rudest thing you can say. The guest tries it on a lady (she faints), then gleefully on a vicar, a policeman and a horse. Somebody says it back, and the fury spreads through the street, then the buildings (bobbing and flashing with rage), then a furious dance number, until the most offensive one of all makes the tallest buildings keel over. At ten past six, "good evening" is fine, apparently |
+
+## The cannon
+
+A bronze ASCII cannon is parked on the street at the left edge of the idle city, standing in front of the buildings and aimed into town. The PICK YOUR METHOD picker has a **City Wide | Cannon** switch. City Wide is the usual list of destruction methods; Cannon swaps it for the cannon's controls: the ammo, sorted into categories (Classic, Food & drink, Animals, Mess, Gross, Creepy and Personal, plus a seasonal Christmas tab from 15 November to 31 December every year) with a line about each one, angle, power, and a 1-, 3- or 5-shot volley. Press FIRE, or in Cannon mode click/tap anywhere on the city or press any key, and watch it arc in. Everything it fires flies in front of the buildings and never changes the city map. What it leaves behind, including anything on or in the buildings (stains, nests, perched animals, window effects), is drawn on top and cleared by RESET.
+
+| Ammo | What happens |
+|---|---|
+| Cannonball | Lands on the street with a fiery thump and a screen shake, and the windows of the building it lands by flicker |
+| Firework | Bursts into sparks at the top of its arc |
+| Confetti | Bursts into a drifting cloud of colour at the top of its arc |
+| Watermelon | Splat |
+| Rubber duck | Bounces twice, then sits on the pavement quacking |
+| Glitter | Leaves a sparkling trail, bursts, and settles on everything: rooftops, ledges, windows, walls and the pavement. It keeps twinkling until RESET |
+| Bees | An airburst releases a swarm that builds a hive under the nearest eaves and buzzes around it for good, dripping honey onto the pavement |
+| Wet cement | Splats into a mound on the pavement that's dark and wet, then sets pale. "It's a landmark now" |
+| Custard | Splashes up the front of the nearest building and drips slowly down the wall into a puddle. YUM, then a long, sticky regret |
+| Lego bricks | Scatter across the pavement in all the colours. OW. OW OW |
+| Piano | Lands with a screen shake, a dust cloud and a CLANG-PLONK, and stays there. The windows of the building it lands by flicker |
+| Durian | Sits on the pavement giving off a green stink that spreads further and further, and the windows go dark as it reaches them. SCHOOLS CLOSED |
+| Seagulls | An airburst of seven very fast gulls who wheel around the sky shouting about chips, then settle on rooftops and streak the walls below them white |
+| Live lobsters | A crate breaks open and three lobsters scuttle up and down the street, pinching, and now and then climb a wall to enjoy the view |
+| Fake tan | An orange mist that spreads across the whole skyline, which stays orange for about a minute before fading |
+| Bowling ball | Thuds down and rolls off along the street |
+| Tin of beans | An opened tin and a small spill. "...oh. beans." |
+| Car | Bounces once, lands with a crunch and a screen shake (rattling the windows of the building it lands by), and its alarm goes off every few seconds forever, hazard lights blinking. "is that YOUR car?" |
+| Sofa | Lands upside down on a car, which was apparently parked there all along. "physics." |
+| Mixtapes | Cassettes scatter across the pavement and broken hearts rise all over the city |
+| Mr Blobby | Bounces twice, lands, wobbles and shouts BLOBBY, and the windows around him flash pink and yellow with every shout |
+| Cat | Lands on its feet, then climbs the nearest building and sits on the roof narrowing its eyes and planning revenge |
+| Wasps' nest | Cracks open on the pavement and wasps keep pouring out, faster and angrier than the bees, to build a paper nest under the nearest eaves and swarm around it for good |
+| Teeth | Thousands of loose teeth burst out of the sky and settle on rooftops, ledges and the pavement. "...whose teeth ARE these" |
+| Warm yoghurt | A puddle on the pavement that steams, which it shouldn't. "why is it WARM" |
+| Toenail clippings | A city-wide drizzle from the top of the screen for several seconds, settling on everything. Someone screams |
+| Damp socks | Each one lands on the neck of whoever was standing there. They complain and walk off still wearing it |
+| Porcelain dolls | Land sitting upright and facing out of the screen, on the pavement or on whatever ledge they catch on. Occasionally: "we see you" |
+| Live eels | Five eels thrash along the street and keep wriggling up and down the walls |
+| Hair | Clumps of unknown origin, settling on rooftops, ledges and the pavement |
+| Mayonnaise | A big splat on the pavement and up the front of the nearest building, with heat shimmer. "it's July." |
+| Your browser history | Pages flutter down onto the ledges, and a stack lands on the pavement with the last three days' dates on it (no actual history, just the dates). "...sorted by date. how thoughtful." |
+| Wet bread | A sagging slice in a damp puddle. Someone points out that "soggy" does not cover this |
+| Ventriloquist dummies | Laugh on the way down, then sit on the pavement, jaws clacking, saying "gottle o' geer" now and then |
+| Your old school reports | Pages flutter down onto the ledges while comments pop up around the city: "Michelle talks too much.", "Could try harder.", and so on |
+| Ear wax | A small mound. "no." |
+| Ringing phones | Land in the gutter and ring every few seconds, forever, buzzing as they do. Sometimes: "*unknown number*" |
+| Organised wasps | Set up a "[HQ]" nest under the nearest eaves, and 24 wasps fly a tight formation back and forth across the sky while the leader issues memos |
+| Pigeons with change | Six pigeons strut about the pavement paying for things ("one pasty please", "keep the change"), leaving coins behind |
+| Lukewarm tea | A mug and a small brown puddle. "...lukewarm." then "ah well, mustn't grumble" |
+| Snails | Land on every surface (walls, rooftops, pavement) and slowly crawl along it, leaving silvery trails |
+| Orbeez | Over a hundred coloured water beads burst out, bounce all over the pavement, roll to a stop, and then slowly swell from dots to beads to big beads. "...are they getting bigger?" |
+| Marbles | Thirty glass marbles scatter, bounce, and roll a long way along the pavement before stopping and glinting. Somebody steps on one |
+| Mannequin hands | Stick to walls, ledges and the pavement, and every one points (roughly) at your mouse pointer. Without a mouse, they point out at you |
+
+**Christmas** (the tab only appears from 15 November to 31 December every year, by the viewer's own date):
+
+| Ammo | What happens |
+|---|---|
+| Christmas jumper | Lands on the pavement with its lights chasing in four colours and dropping out as the batteries fade, singing "jiiiingle beeeells..." forever |
+| Cracker jokes | Joke slips drizzle down over the whole city while cracker jokes pop up one after another. Nobody laughs: "..." |
+| Elves on the Shelf | 220 elves (a red or green hat over a face) land mostly on windowsills and ledges. "they haven't blinked once" |
+| Brussels sprouts | A grey-green mush on the pavement, and a sulphur haze that spreads until it covers the whole sky |
+| Christmas cards | Over a hundred cards settle on ledges and the pavement while "Hope you're well!!" pops up around the city |
+| Mariah's high note | Flies as `)))`, then bursts into rings of sound that rattle every window in the city. "it's been Christmas since 1 November" |
+| Nutcrackers | Lands with a shake, and cracks run along the pavement and up the wall it landed by. "got any walnuts?" |
+
+Hovering over the cannon shows a tooltip pointing to the switch, and the Cannon side of it pulses. Clicking or tapping the cannon switches the picker to Cannon. The cannon only fires while the city is standing. Its settings, and which side of the switch you used last, are remembered in the browser. RANDOM and `?m=` links still launch a destruction method either way.
+
+It scales to the screen: power is relative to the city's width (power 1 lands about a quarter of the way across at 45°, power 10 near the far edge), the top of every arc stays on screen so air bursts are always visible, and phones get proportionally fewer particles. On phones the cannon's controls follow the picker's own layout (three ammo buttons per row, with bigger touch targets). The picker has a minimise button (top right of its title) that shrinks it to a single line showing which mode it's in; tap that line to open it again. On phones and touch screens it minimises itself when you fire the cannon or launch a city-wide method, so the city gets the whole screen. The hover tooltip is mouse-only; tapping the cannon switches the picker instead, and the mannequin hands point at wherever you last touched.
 
 ## How it works
 
 Everything is rendered as monospace text — a shared procedural city generator builds a skyline, a character-grid painter colors each cell per "mode," and a state machine of animation phases drives each scenario frame by frame. No canvas, no images, no sprites — just strings and `setTimeout`.
 
-Each of the 99 methods lives in its own file under `js/methods/`, fetched only the first time it's actually launched — the page itself just ships the shared engine and a small loader, not all 99 methods' worth of code up front.
+Each of the 103 methods lives in its own file under `js/methods/`, fetched only the first time it's actually launched — the page itself just ships the shared engine and a small loader, not all 103 methods' worth of code up front.
 
 Every method also has a real, shareable URL (`?m=<id>`) that launches it directly, and a share button in the bottom-right corner lets you share either the current destruction or the bare site link.
 
