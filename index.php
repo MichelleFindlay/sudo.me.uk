@@ -348,6 +348,14 @@ if (isset($_GET['stats'])) {
   #methodBox .m-snowman { color:#e8f6ff; text-shadow:0 0 8px #40a0ff; }
   #methodBox .m-polar { color:#ffd040; text-shadow:0 0 8px #b03a3a; }
   #methodBox .m-spirited { color:#ffd040; text-shadow:0 0 8px #c03030; }
+  #methodBox .m-cola { color:#ff3030; text-shadow:0 0 8px #ffffff; }
+  #methodBox .m-grinch { color:#5cbf2a; text-shadow:0 0 8px #e02020; }
+  #methodBox .m-nye { color:#ffd040; text-shadow:0 0 8px #c9a0ff; }
+  #methodBox .m-cracker { color:#ff4040; text-shadow:0 0 8px #ffd040; }
+  #methodBox .m-advent { color:#e8e0c8; text-shadow:0 0 8px #c03030; }
+  #methodBox .m-snowinv { color:#e8f6ff; text-shadow:0 0 8px #ff2020; }
+  #methodBox .m-jack { color:#ff8020; text-shadow:0 0 8px #a050e0; }
+  #methodBox .m-violent { color:#ff3030; text-shadow:0 0 8px #ffffff; }
   /* animated flame gradient text (for the SUN command) */
   .flametext { background:linear-gradient(0deg,#c81400,#ff2a00,#ff8c00,#ffd000,#fff6a0);
     background-size:100% 300%; -webkit-background-clip:text; background-clip:text;
@@ -681,6 +689,14 @@ if (isset($_GET['stats'])) {
       <a href="?m=100" class="m-snowman pick" data-method="100" data-cat="christmas">The Snowman</a>
       <a href="?m=101" class="m-polar pick" data-method="101" data-cat="christmas">Polar Express</a>
       <a href="?m=102" class="m-spirited pick" data-method="102" data-cat="christmas">Spirited</a>
+      <a href="?m=103" class="m-cola pick" data-method="103" data-cat="christmas">Coca-Cola Lorry</a>
+      <a href="?m=104" class="m-grinch pick" data-method="104" data-cat="christmas">The Grinch</a>
+      <a href="?m=105" class="m-nye pick" data-method="105" data-cat="christmas">NYE Ball Drop</a>
+      <a href="?m=106" class="m-cracker pick" data-method="106" data-cat="christmas">The Cracker</a>
+      <a href="?m=107" class="m-advent pick" data-method="107" data-cat="christmas">Advent Calendar</a>
+      <a href="?m=108" class="m-snowinv pick" data-method="108" data-cat="christmas">Snow Invasion</a>
+      <a href="?m=109" class="m-jack pick" data-method="109" data-cat="christmas">Jack</a>
+      <a href="?m=110" class="m-violent pick" data-method="110" data-cat="christmas">Violent Night</a>
     </div>
     </div>
     <div id="mbCannon" hidden>
@@ -2625,6 +2641,8 @@ function mergeRow(base,src){
 
 function flickerLights(){
   if(cityGridArr.length!==ROWS)return;
+  const inside=new Uint8Array(COLS);                     // columns strictly between a building's two walls
+  for(const [l,r] of cityBuildingSpans()) for(let c=l+1;c<r;c++) inside[c]=1;
   for(let n=0;n<COLS*0.6;n++){
     const c=(Math.random()*COLS)|0;
     const r=((Math.random()*Math.max(1,streetRow))|0);   // only above street
@@ -2633,7 +2651,9 @@ function flickerLights(){
     if(ch==="."||ch===":"){ if(Math.random()<0.4) cityGridArr[r]=cityGridArr[r].substring(0,c)+" "+cityGridArr[r].substring(c+1); }
     else if(ch===" "){ // relight only if inside a building (neighbors are walls/floors)
       const left=cityGridArr[r][c-1]||" ", right=cityGridArr[r][c+1]||" ";
-      const inBldg=(left==="|"||left==="."||left===":"||right==="|"||right==="."||right===":");
+      // ...and only between a building's own walls: lighting the gap between two buildings, or just
+      // outside one, left windows floating in mid-air once the building beside them was knocked down
+      const inBldg=inside[c]===1&&(left==="|"||left==="."||left===":"||right==="|"||right==="."||right===":");
       if(inBldg&&Math.random()<0.25) cityGridArr[r]=cityGridArr[r].substring(0,c)+(Math.random()<0.5?".":":")+cityGridArr[r].substring(c+1);
     }
   }
@@ -3757,7 +3777,15 @@ const METHOD_FILES = {
   99: 'jingleimpact.js',
   100: 'snowman.js',
   101: 'polarexpress.js',
-  102: 'spirited.js'
+  102: 'spirited.js',
+  103: 'colalorry.js',
+  104: 'grinch.js',
+  105: 'nyeball.js',
+  106: 'cracker.js',
+  107: 'advent.js',
+  108: 'snowinvasion.js',
+  109: 'jack.js',
+  110: 'violentnight.js'
 };
 function registerMethod(id, def){
   methodDefs[id] = def;
@@ -4055,6 +4083,22 @@ function paintCmd2(){
     if(phase==='intro'){ sub.textContent="CLICK / PRESS ANY KEY — ALL ABOARD"; sub.style.color="#ffd040"; sub.style.textShadow="0 0 8px #b03a3a"; } }
   else if(cmdColor===102){ cmd.style.color="#ffd040"; cmd.style.textShadow="0 0 18px #c03030";
     if(phase==='intro'){ sub.textContent="CLICK / PRESS ANY KEY — GOOD AFTERNOON"; sub.style.color="#ffd040"; sub.style.textShadow="0 0 8px #c03030"; } }
+  else if(cmdColor===103){ cmd.style.color="#ff3030"; cmd.style.textShadow="0 0 18px #ffffff";
+    if(phase==='intro'){ sub.textContent="CLICK / PRESS ANY KEY — PARP PARP"; sub.style.color="#ff4040"; sub.style.textShadow="0 0 8px #ffffff"; } }
+  else if(cmdColor===104){ cmd.style.color="#5cbf2a"; cmd.style.textShadow="0 0 18px #e02020";
+    if(phase==='intro'){ sub.textContent="CLICK / PRESS ANY KEY — HMPH"; sub.style.color="#7ddf4a"; sub.style.textShadow="0 0 8px #e02020"; } }
+  else if(cmdColor===105){ cmd.style.color="#ffd040"; cmd.style.textShadow="0 0 18px #c9a0ff";
+    if(phase==='intro'){ sub.textContent="CLICK / PRESS ANY KEY — 10, 9, 8..."; sub.style.color="#ffd040"; sub.style.textShadow="0 0 8px #c9a0ff"; } }
+  else if(cmdColor===106){ cmd.style.color="#ff4040"; cmd.style.textShadow="0 0 18px #ffd040";
+    if(phase==='intro'){ sub.textContent="CLICK / PRESS ANY KEY — PULL!"; sub.style.color="#ffd040"; sub.style.textShadow="0 0 8px #e02020"; } }
+  else if(cmdColor===107){ cmd.style.color="#e8e0c8"; cmd.style.textShadow="0 0 18px #c03030";
+    if(phase==='intro'){ sub.textContent="CLICK / PRESS ANY KEY — OPEN A DOOR"; sub.style.color="#e8e0c8"; sub.style.textShadow="0 0 8px #c03030"; } }
+  else if(cmdColor===108){ cmd.style.color="#e8f6ff"; cmd.style.textShadow="0 0 18px #ff2020";
+    if(phase==='intro'){ sub.textContent="CLICK / PRESS ANY KEY — THEY'RE WATCHING"; sub.style.color="#bfe6ff"; sub.style.textShadow="0 0 8px #ff2020"; } }
+  else if(cmdColor===109){ cmd.style.color="#ff8020"; cmd.style.textShadow="0 0 18px #a050e0";
+    if(phase==='intro'){ sub.textContent="CLICK / PRESS ANY KEY — WHAT'S THIS?"; sub.style.color="#ff8020"; sub.style.textShadow="0 0 8px #a050e0"; } }
+  else if(cmdColor===110){ cmd.style.color="#ff3030"; cmd.style.textShadow="0 0 18px #ffffff";
+    if(phase==='intro'){ sub.textContent="CLICK / PRESS ANY KEY — HO. HO. HO."; sub.style.color="#ff4040"; sub.style.textShadow="0 0 8px #ffffff"; } }
   else{ cmd.style.color="#f00"; cmd.style.textShadow="0 0 18px #f00";
     if(phase==='intro'){ sub.textContent="CLICK / PRESS ANY KEY — DROP THE BOMB"; sub.style.color="#ff5030"; sub.style.textShadow="0 0 8px #f00"; } }
   // with the picker switched to Cannon, a click or keypress fires the cannon instead, so say so
@@ -4062,7 +4106,7 @@ function paintCmd2(){
 }
 function startCycle(){
   cmdColor=0; paintCmd2();
-  cycleTimer=setInterval(()=>{ if(phase!=='intro')return; do{ cmdColor=(cmdColor+1)%103; } while(SEASONAL_OFF.has(String(cmdColor))); paintCmd2(); }, 2500);
+  cycleTimer=setInterval(()=>{ if(phase!=='intro')return; do{ cmdColor=(cmdColor+1)%111; } while(SEASONAL_OFF.has(String(cmdColor))); paintCmd2(); }, 2500);
 }
 
 // build a mode grid for a city-based scene, tagging planes + optional bomb + rain
