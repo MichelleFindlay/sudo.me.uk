@@ -204,6 +204,17 @@ if (isset($_GET['stats'])) {
   #methodBox::-webkit-scrollbar-track { background:transparent; }
   #methodBox::-webkit-scrollbar-thumb { background:#3a4658; border-radius:3px; }
   #methodBox::-webkit-scrollbar-thumb:hover { background:#556680; }
+  /* minimise: the picker shrinks to just its title line; tapping that line opens it again */
+  #methodBox .mbTitle { position:relative; padding:0 36px; }
+  #methodBox .mbMin { position:absolute; right:0; top:50%; transform:translateY(-50%); width:30px; height:26px; padding:0;
+    font-family:"Courier New", monospace; font-weight:bold; font-size:15px; line-height:1; color:#8a97ac;
+    background:rgba(255,255,255,0.04); border:1px solid #3a4658; border-radius:6px; cursor:pointer; touch-action:manipulation; }
+  #methodBox .mbMin:hover { color:#dfe6f0; border-color:#5a6a86; }
+  #methodBox .mbMiniMode { display:none; color:#ffb070; }
+  #methodBox.mini { cursor:pointer; padding-top:6px; padding-bottom:6px; }
+  #methodBox.mini > :not(.mbTitle) { display:none; }
+  #methodBox.mini .mbTitle { margin-bottom:0; }
+  #methodBox.mini .mbMiniMode { display:inline; }
   #methodBox .mbTitle { font-size:clamp(10px,2.4vw,16px); letter-spacing:2px;
     color:#c7d2e0; text-shadow:0 0 6px #38507a; margin-bottom:6px; }
   #methodBox .mbFilters { display:flex; flex-wrap:wrap; justify-content:center; gap:6px;
@@ -218,6 +229,10 @@ if (isset($_GET['stats'])) {
   #methodBox .mbList { display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:6px 10px;
     font-size:clamp(12px,2.2vw,18px); letter-spacing:0.5px; font-weight:bold; justify-items:stretch; }
   #methodBox .pick.mHidden { display:none; }
+  /* seasonal methods outside their season: gone from the picker whatever the filter (their ?m= links still work) */
+  #methodBox .pick.mOff { display:none !important; }
+  #methodBox .filterBtn[data-cat="christmas"] { color:#ff6060; border-color:#30a050; }
+  #methodBox .filterBtn[data-cat="christmas"].active { color:#fff; background:rgba(192,48,48,0.5); border-color:#30a050; text-shadow:0 0 6px #ff4040; }
   #methodBox .pick { cursor:pointer; padding:7px 6px; border-radius:5px; transition:transform .1s;
     white-space:nowrap; text-align:center; overflow:hidden; text-overflow:ellipsis;
     border:1px solid rgba(255,255,255,0.06); text-decoration:none; }
@@ -329,6 +344,10 @@ if (isset($_GET['stats'])) {
   #methodBox .m-doommusic { color:#ff4020; text-shadow:0 0 8px #ffa020; }
   #methodBox .m-bigbird { color:#ffe040; text-shadow:0 0 8px #ff8a1a; }
   #methodBox .m-grimace { color:#a050e0; text-shadow:0 0 8px #ff70d0; }
+  #methodBox .m-jingle { color:#ff4040; text-shadow:0 0 8px #30c050; }
+  #methodBox .m-snowman { color:#e8f6ff; text-shadow:0 0 8px #40a0ff; }
+  #methodBox .m-polar { color:#ffd040; text-shadow:0 0 8px #b03a3a; }
+  #methodBox .m-spirited { color:#ffd040; text-shadow:0 0 8px #c03030; }
   /* animated flame gradient text (for the SUN command) */
   .flametext { background:linear-gradient(0deg,#c81400,#ff2a00,#ff8c00,#ffd000,#fff6a0);
     background-size:100% 300%; -webkit-background-clip:text; background-clip:text;
@@ -370,6 +389,61 @@ if (isset($_GET['stats'])) {
   #statsBtn svg { width:20px; height:20px; fill:currentColor; filter:drop-shadow(0 0 4px #0f0); }
   #statsBtn:hover { background:#0f0; color:#000; }
   #statsBtn:active { background:#0f0; color:#000; transform:scale(0.94); }
+  /* picker mode switch: City Wide (the destruction methods) or Cannon (the cannon's controls) */
+  #methodBox .mbMode { display:inline-flex; margin:0 auto 10px; border:1px solid #3a4658; border-radius:16px; overflow:hidden; }
+  #methodBox .modeBtn { font-family:"Courier New", monospace; font-size:clamp(11px,1.9vw,14px); font-weight:bold; letter-spacing:1px;
+    color:#8a97ac; background:rgba(255,255,255,0.04); border:0; padding:6px 16px; min-height:32px; cursor:pointer;
+    touch-action:manipulation; transition:background .15s, color .15s; }
+  #methodBox .modeBtn + .modeBtn { border-left:1px solid #3a4658; }
+  #methodBox .modeBtn:hover { color:#dfe6f0; }
+  #methodBox .modeBtn[data-mode="city"][aria-checked="true"] { color:#0f0; background:rgba(0,255,0,0.1); text-shadow:0 0 6px #0f0; }
+  #methodBox .modeBtn[data-mode="cannon"][aria-checked="true"] { color:#ffb070; background:rgba(255,144,80,0.14); text-shadow:0 0 6px #ff9050; }
+  /* the cannon's controls, shown in the picker in Cannon mode, styled to match the method picker */
+  #mbCannon { font-family:"Courier New", monospace; color:#c7d2e0; font-size:12px; }
+  #mbCannon .cHint { color:#9ad; margin-bottom:8px; }
+  #mbCannon .cHint.warn { color:#ff9050; }
+  #mbCannon .cTabs { display:flex; flex-wrap:wrap; justify-content:center; gap:6px; margin-bottom:10px; }
+  #mbCannon .cTabs button { font-family:inherit; font-size:clamp(10px,1.8vw,13px); letter-spacing:0.5px; font-weight:bold;
+    color:#8a97ac; background:rgba(255,255,255,0.04); border:1px solid #3a4658; border-radius:14px; padding:5px 12px;
+    cursor:pointer; touch-action:manipulation; transition:transform .1s, background .15s, color .15s, border-color .15s; }
+  #mbCannon .cTabs button:hover { color:#dfe6f0; border-color:#5a6a86; transform:scale(1.05); }
+  #mbCannon .cTabs button[aria-pressed="true"] { color:#ffb070; border-color:#ff9050; background:rgba(255,144,80,0.1); text-shadow:0 0 6px #ff9050; }
+  #mbCannon .cTabs button[data-cat="christmas"] { color:#ff6060; border-color:#30a050; }
+  #mbCannon .cTabs button[data-cat="christmas"][aria-pressed="true"] { background:#c03030; color:#fff; border-color:#30a050; text-shadow:none; }
+  #mbCannon .cChoices[data-opt="ammo"] { display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:6px 10px; }
+  #mbCannon .cChoices[data-opt="ammo"] button { font-family:inherit; font-size:clamp(12px,2vw,16px); font-weight:bold; letter-spacing:0.5px;
+    color:#ffc890; background:transparent; border:1px solid rgba(255,255,255,0.06); border-radius:5px; padding:7px 6px;
+    cursor:pointer; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; touch-action:manipulation; transition:transform .1s; }
+  #mbCannon .cChoices[data-opt="ammo"] button:hover { transform:scale(1.05); filter:brightness(1.3); text-decoration:underline; }
+  #mbCannon .cChoices[data-opt="ammo"] button[aria-pressed="true"] { color:#000; background:#ff9050; box-shadow:0 0 10px rgba(255,144,80,.6); text-decoration:none; }
+  #mbCannon .cChoices button.cHide { display:none; }
+  #mbCannon .cDesc { margin:8px auto 10px; color:#ffe9a0; font-style:italic; line-height:1.35; max-width:640px; min-height:1.35em; }
+  #mbCannon .cAim { display:flex; flex-wrap:wrap; gap:6px 24px; justify-content:center; margin-bottom:10px; }
+  #mbCannon .cSlider { flex:1 1 200px; max-width:320px; text-align:left; }
+  #mbCannon .cSlider .cLabel { display:flex; justify-content:space-between; }
+  #mbCannon .cLabel { color:#0f0; letter-spacing:1px; font-weight:bold; }
+  #mbCannon .cLabel b { color:#dfe6f0; }
+  #mbCannon input[type=range] { width:100%; height:26px; margin:2px 0 0; accent-color:#ff9050; }
+  #mbCannon .cFire { display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:8px 12px; }
+  #mbCannon .cChoices[data-opt="shots"] { display:flex; gap:5px; }
+  #mbCannon .cChoices[data-opt="shots"] button { font-family:inherit; font-size:13px; font-weight:bold; background:#111; color:#0f0;
+    border:1px solid #0f0; border-radius:5px; padding:6px 12px; min-height:34px; cursor:pointer; touch-action:manipulation; }
+  #mbCannon .cChoices[data-opt="shots"] button:hover { background:#0f0; color:#000; }
+  #mbCannon .cChoices[data-opt="shots"] button[aria-pressed="true"] { background:#0f0; color:#000; box-shadow:0 0 8px rgba(0,255,0,.5); }
+  #mbCannon #cannonFireBtn { font-family:inherit; font-size:clamp(14px,2.4vw,18px); font-weight:bold; letter-spacing:3px;
+    padding:8px 28px; min-height:40px; border-radius:20px; cursor:pointer; touch-action:manipulation;
+    background:#111; color:#ff9050; border:1px solid #ff9050; box-shadow:0 0 12px rgba(255,144,80,.35); text-shadow:0 0 6px #ff5020; }
+  #mbCannon #cannonFireBtn:hover, #mbCannon #cannonFireBtn:active { background:#ff9050; color:#000; text-shadow:none; }
+  #mbCannon #cannonFireBtn:active { transform:scale(0.95); }
+  #mbCannon #cannonFireBtn:disabled { opacity:.4; cursor:not-allowed; background:#111; color:#ff9050; transform:none; }
+  /* hovering the cannon in the city: a tooltip pointing at its controls, and the Cannon switch pulses */
+  #cannonTip { position:fixed; z-index:30; pointer-events:none; display:none; max-width:calc(100vw - 20px);
+    background:rgba(10,14,22,.94); border:1px solid #d4a24a; color:#ffe9a0; font-family:"Courier New", monospace;
+    font-size:12px; padding:6px 9px; border-radius:5px; box-shadow:0 0 10px rgba(212,162,74,.35); white-space:nowrap; }
+  #cannonTip.show { display:block; }
+  #scene.overCannon { cursor:pointer; }
+  #methodBox .modeBtn.hint { animation: cannonHint .8s ease-in-out infinite; }
+  @keyframes cannonHint { 50% { background:#ff9050; color:#000; text-shadow:none; } }
   /* share button: bottom-right corner, opens a small menu that pops upward */
   #shareBox { position:absolute; bottom:max(10px, env(safe-area-inset-bottom)); right:max(10px, env(safe-area-inset-right)); z-index:15;
     display:flex; flex-direction:column-reverse; align-items:flex-end; gap:8px; }
@@ -423,6 +497,7 @@ if (isset($_GET['stats'])) {
   /* ---- tablets / small landscape ---- */
   @media (max-width: 720px){
     #methodBox .mbList { grid-template-columns:repeat(3, minmax(0,1fr)); }
+    #mbCannon .cChoices[data-opt="ammo"] { grid-template-columns:repeat(3, minmax(0,1fr)); }
     #cmd { letter-spacing:2px; padding:8px 0; }
   }
   /* ---- phones (portrait) ---- */
@@ -439,6 +514,12 @@ if (isset($_GET['stats'])) {
     #githubBtn svg { width:18px; height:18px; }
     #statsBtn { min-height:36px; min-width:36px; padding:6px; }
     #statsBtn svg { width:18px; height:18px; }
+    #mbCannon .cChoices[data-opt="ammo"] { gap:4px 4px; }
+    #mbCannon .cChoices[data-opt="ammo"] button { font-size:11px; padding:6px 2px; white-space:normal; line-height:1.15; border-radius:4px; }
+    #mbCannon .cTabs { gap:4px; margin-bottom:6px; }
+    #mbCannon .cTabs button { font-size:10px; padding:4px 8px; }
+    #mbCannon .cDesc { font-size:11px; margin:6px auto 8px; }
+    #mbCannon .cHint { display:none; }
     #wantedBox { font-size:13px; letter-spacing:2px; padding:7px 9px; min-height:36px; }
     #topBar { gap:6px; }
     #topBarLeft { gap:6px; }
@@ -481,7 +562,12 @@ if (isset($_GET['stats'])) {
 <div id="stage">
   <pre id="scene"></pre>
   <div id="methodBox">
-    <div class="mbTitle">PICK YOUR METHOD</div>
+    <div class="mbTitle">PICK YOUR METHOD<span class="mbMiniMode"></span><button class="mbMin" aria-label="Minimise the picker" aria-expanded="true" title="Minimise">&#8211;</button></div>
+    <div class="mbMode" role="radiogroup" aria-label="Destruction mode">
+      <button class="modeBtn" data-mode="city" role="radio" aria-checked="true">City Wide</button>
+      <button class="modeBtn" data-mode="cannon" role="radio" aria-checked="false">Cannon</button>
+    </div>
+    <div id="mbCity">
     <div class="mbFilters">
       <button class="filterBtn" data-cat="all">All</button>
       <button class="filterBtn active" data-cat="popular">Popular</button>
@@ -489,6 +575,7 @@ if (isset($_GET['stats'])) {
       <button class="filterBtn" data-cat="scifi">Kaiju &amp; Sci-Fi</button>
       <button class="filterBtn" data-cat="movie">Movies &amp; Games</button>
       <button class="filterBtn" data-cat="fun">Whimsical</button>
+      <button class="filterBtn" data-cat="christmas">Christmas</button>
     </div>
     <div class="mbList">
       <a href="?m=0" class="m-nuke pick" data-method="0" data-cat="classic">Nuclear Bomb</a>
@@ -590,6 +677,32 @@ if (isset($_GET['stats'])) {
       <a href="?m=96" class="m-doommusic pick" data-method="96" data-cat="movie">Doom Music</a>
       <a href="?m=97" class="m-bigbird pick" data-method="97" data-cat="fun">Big Bird</a>
       <a href="?m=98" class="m-grimace pick" data-method="98" data-cat="fun">Grimace</a>
+      <a href="?m=99" class="m-jingle pick" data-method="99" data-cat="christmas">Jingle Impact</a>
+      <a href="?m=100" class="m-snowman pick" data-method="100" data-cat="christmas">The Snowman</a>
+      <a href="?m=101" class="m-polar pick" data-method="101" data-cat="christmas">Polar Express</a>
+      <a href="?m=102" class="m-spirited pick" data-method="102" data-cat="christmas">Spirited</a>
+    </div>
+    </div>
+    <div id="mbCannon" hidden>
+      <div class="cHint" id="cannonMsg"></div>
+      <div class="cTabs" role="group" aria-label="Ammo categories"></div>
+      <div class="cChoices" data-opt="ammo"></div>
+      <div class="cDesc" id="cannonDesc"></div>
+      <div class="cAim">
+        <label class="cSlider" for="cannonAngle"><span class="cLabel">ANGLE <b id="cannonAngleVal"></b></span>
+          <input type="range" id="cannonAngle" min="10" max="85" step="1"></label>
+        <label class="cSlider" for="cannonPower"><span class="cLabel">POWER <b id="cannonPowerVal"></b></span>
+          <input type="range" id="cannonPower" min="1" max="10" step="1"></label>
+      </div>
+      <div class="cFire">
+        <span class="cLabel">SHOTS</span>
+        <div class="cChoices" data-opt="shots">
+          <button data-val="1">1</button>
+          <button data-val="3">3</button>
+          <button data-val="5">5</button>
+        </div>
+        <button id="cannonFireBtn">FIRE</button>
+      </div>
     </div>
   </div>
   <div id="cmd">sudo rm -rf /*</div>
@@ -618,6 +731,7 @@ if (isset($_GET['stats'])) {
     </div>
   </div>
 </div>
+<div id="cannonTip" role="tooltip">Switch the picker below to CANNON to aim and fire me &#8600;</div>
 
 <script nonce="<?= $CSP_NONCE ?>">
 const scene=document.getElementById('scene'),cmd=document.getElementById('cmd'),
@@ -632,6 +746,15 @@ const statsBtn=document.getElementById('statsBtn'), statsOverlay=document.getEle
       statsList=document.getElementById('statsList'), statsCloseBtn=document.getElementById('statsCloseBtn');
 const methodNames={};
 methodBox.querySelectorAll('.pick').forEach(el=>{ methodNames[el.getAttribute('data-method')]=el.textContent; });
+// Christmas: the picker's Christmas section (and the cannon's Christmas ammo) only appear from 15 November to
+// 31 December every year, by the visitor's own date. Out of season the section is hidden, and RANDOM and the colour
+// cycle skip it, but ?m= links to its methods still work.
+function christmasSeason(){ const d=new Date(), m=d.getMonth(), day=d.getDate(); return (m===10 && day>=15) || m===11; }
+const SEASONAL_OFF=new Set();
+if(!christmasSeason()){
+  methodBox.querySelectorAll('.pick[data-cat="christmas"]').forEach(el=>{ el.classList.add('mOff'); SEASONAL_OFF.add(el.getAttribute('data-method')); });
+  const xmasBtn=methodBox.querySelector('.filterBtn[data-cat="christmas"]'); if(xmasBtn) xmasBtn.remove();
+}
 // direct-call links: ?m=<method id> launches that method immediately on load, skipping the picker
 let pendingLaunchMethod=null;
 (function(){
@@ -718,6 +841,7 @@ function setCh(grid,r,c,ch){if(r>=0&&r<grid.length&&c>=0&&c<COLS)grid[r]=grid[r]
 // ---- color mapping: char -> hex, depending on mode ----
 function colorFor(ch,r,c,mode){
   if(ch===" ")return null;
+  if(typeof mode==='string' && mode[0]==='#')return mode;           // literal colour (cannon, its ammo and effects)
   if(mode==='city'){
     // ---- underground elements (earthy / utility tones) ----
     if(ch==="\u00b7")return "#4a3a2a";                             // soil dots ·
@@ -2619,6 +2743,814 @@ function drawTrain(grid,mg){
   }
 }
 
+// ---- the cannon: parked on the street during the intro, fired from the cannon options panel ----
+// Everything is in character cells; x is scaled by CANNON_ASPECT so a 45° shot looks like 45°
+// (a monospace cell is roughly 0.6 as wide as it is tall). Nothing the cannon does is ever
+// written into the city map: shots, splats, residue and creatures are all overlays drawn on top.
+const CANNON_ASPECT=1.7, CANNON_G=0.12, CANNON_W=7;
+const CANNON_SPARK=['#ff4040','#ffd84a','#40c0ff','#ff70d0','#7dff6a','#ffffff','#ff9500'];
+const CANNON_GLITTER=['#ffffff','#e8e8f0','#c0c8d8','#ffd84a','#ffe9a0','#ff9de2','#c9a0ff','#9ff0ff'];
+const CANNON_LEGO=['#e3000b','#0055bf','#ffd500','#00852b','#f2f2f2'];
+const CANNON_STAIN_MAX=2500, CANNON_OBJ_MAX=80, CANNON_CRITTER_MAX=250, CANNON_FX_MAX=1500, CANNON_SNAIL_MAX=300, CANNON_HAND_MAX=200;
+let cannonSnails=[], cannonHands=[], cannonPointer=null;   // snails crawling on every surface; hands that point at you
+
+let cannonShots=[], cannonFx=[], cannonObjs=[], cannonCritters=[], cannonQueue=[], cannonTan=null, cannonTick=0;
+let cannonFlickers=[];   // windows rattling on the building a piano or cannonball landed by: {l, r, t}
+// residue that has come to rest (glitter, cement, custard, lego, beans, tapes, droppings): keyed by cell r*COLS+c
+let cannonStains=new Map(), cannonSize='';
+function cannonReset(){ cannonShots=[]; cannonFx=[]; cannonObjs=[]; cannonCritters=[]; cannonQueue=[]; cannonTan=null; cannonFlickers=[]; cannonSnails=[]; cannonHands=[]; cannonStains.clear(); }
+function cannonRand(a){ return a[(Math.random()*a.length)|0]; }
+// smaller screens get proportionally fewer particles: the same look for a smaller city, and lighter on phones
+function cannonDensity(){ return Math.max(0.4, Math.min(1, COLS/160)); }
+function cannonScaleCount(n){ return n>12 ? Math.max(12, Math.round(n*cannonDensity())) : n; }
+function cannonRange(a,b){ return a+Math.random()*(b-a); }
+
+// ---- reading the buildings (read only: the cannon never changes the city map) ----
+// the top row of whatever building stands in column c, or -1 for a gap
+function cannonRoof(c){
+  if(c<0||c>=COLS) return -1;
+  for(let r=0;r<streetRow;r++){ const row=cityGridArr[r]; if(row && row[c]!==" ") return r; }
+  return -1;
+}
+// the closest column to c (within maxd) with a building at least `minH` rows tall
+function cannonNearestBuilding(c, maxd, minH){
+  for(let d=0; d<=maxd; d++) for(const s of (d?[c-d,c+d]:[c])){
+    const roof=cannonRoof(s);
+    if(roof>=0 && streetRow-roof>=(minH||3)) return { c:s, roof };
+  }
+  return null;
+}
+// the building standing at column c, as a span of columns (capped so a long run of
+// touching buildings counts as just the one it landed by), or null if c is a gap
+function cannonBuildingAt(c){
+  if(cannonRoof(c)<0) return null;
+  let l=c, r=c;
+  while(l-1>=Math.max(0,c-6) && cannonRoof(l-1)>=0) l--;
+  while(r+1<=Math.min(COLS-1,c+6) && cannonRoof(r+1)>=0) r++;
+  return { l, r };
+}
+// recolour the lit windows in columns l..r; fn(row,col) returns a colour, or null to leave one alone
+function cannonWindows(grid, mg, l, r, fn){
+  for(let row=0; row<streetRow; row++){ const g=grid[row], m=mg[row]; if(!g||!m) continue;
+    for(let c=Math.max(0,Math.round(l)); c<=Math.min(COLS-1,Math.round(r)); c++){
+      const ch=g[c]; if((ch==='.'||ch===':') && m[c]==='city'){ const col=fn(row,c); if(col) m[c]=col; }
+    }
+  }
+}
+function cannonRattle(c){ const b=cannonBuildingAt(c); if(b) cannonFlickers.push({ l:b.l, r:b.r, t:22 }); }
+// splash residue onto the front of the nearest building, around a point partway up its wall
+function cannonFacadeSplat(c, n, chars, cols, kind){
+  const b=cannonNearestBuilding(c, 10, 5); if(!b) return null;
+  const top=Math.max(b.roof+1, streetRow-1-(2+((Math.random()*7)|0)));
+  for(let i=0;i<n;i++){
+    const rr=top+Math.round((Math.random()-0.5)*3), cc=b.c+Math.round((Math.random()-0.5)*8), roof=cannonRoof(cc);
+    if(roof>=0 && roof<=rr && rr<streetRow) cannonStain(rr, cc, cannonRand(chars), cannonRand(cols), kind);
+  }
+  return { c:b.c, r:top };
+}
+// a shower falling out of the sky across columns l..r for `frames` frames; make() builds each particle
+function cannonDrizzle(l, r, frames, rate, make){
+  cannonAddObj({ x:Math.round((l+r)/2), y:0, art:[], col:()=>'#ffffff',
+    step(o){
+      if(o.t<frames) for(let n=rate*cannonDensity(); n>0; n--) if(Math.random()<n){ const f=make(); f.x=cannonRange(l,r); f.y=-1; cannonFx.push(f); }
+      return o.t<frames; } });
+}
+// something that scurries along the pavement and, now and then, up the wall it's in front of
+function cannonWalker(o, climbChance, quips, holdQuips){
+  if(o.mode==='walk'){
+    o.x+=o.vx;
+    if(o.x<3||o.x>COLS-4||Math.random()<0.01) o.vx=-o.vx;
+    if(Math.random()<climbChance){ const roof=cannonRoof(Math.round(o.x));
+      if(roof>=0 && streetRow-roof>5){ o.mode='up'; o.top=Math.max(roof+1, streetRow-1-(3+((Math.random()*8)|0))); } }
+  } else if(o.mode==='up'){
+    o.y-=0.35; if(o.y<=o.top){ o.y=o.top; o.mode='hold'; o.hold=40; if(holdQuips) cannonSay(o, cannonRand(holdQuips), 18); }
+  } else if(o.mode==='hold'){ if(--o.hold<=0) o.mode='down'; }
+  else { o.y+=0.35; if(o.y>=streetRow-1){ o.y=streetRow-1; o.mode='walk'; } }
+  if(quips && !o.quipT && Math.random()<0.006) cannonSay(o, cannonRand(quips), 14);
+}
+// a snail at (r,c): on the pavement line, or stuck to a building's wall
+function cannonAddSnail(r, c){
+  cannonSnails.push({ x:c, r:Math.min(r,streetRow), dir:Math.random()<0.5?-1:1, spd:cannonRange(0.02,0.05), lastC:c });
+  if(cannonSnails.length>CANNON_SNAIL_MAX) cannonSnails.shift();
+}
+function cannonAddHand(r, c){
+  cannonHands.push({ r:Math.min(r,streetRow), c, jit:(Math.random()-0.5)*0.7 });
+  if(cannonHands.length>CANNON_HAND_MAX) cannonHands.shift();
+}
+// a falling particle that turns into something when it lands (onLand(c, row)) instead of a stain
+function cannonDrop(x, y, n, opt){
+  n=cannonScaleCount(n);
+  for(let i=0;i<n;i++){
+    const a=Math.random()*Math.PI*2, sp=cannonRange(opt.sp[0],opt.sp[1]);
+    cannonFx.push({ x, y, vx:Math.cos(a)*sp*CANNON_ASPECT, vy:Math.sin(a)*sp-(opt.up||0), g:opt.g||0.05, drag:opt.drag||0.95, life:1,
+      ch:opt.ch, art:opt.art, col:opt.col, settle:opt.settle||'ground', onLand:opt.onLand, talkLines:opt.talkLines, talkT:0 });
+  }
+}
+// where a landed object should stand: on the pavement, or sitting on the ledge it caught on
+function cannonLandY(r){ return r<streetRow ? r : streetRow-1; }
+
+// ---- building blocks the ammo types are made from ----
+function cannonBurst(x,y,n,opt){
+  n=cannonScaleCount(n);
+  for(let i=0;i<n;i++){
+    const ang=opt.radial ? (i/n)*Math.PI*2 : Math.random()*Math.PI*2;
+    const sp=cannonRange(opt.sp[0],opt.sp[1]);
+    cannonFx.push({ x, y, vx:Math.cos(ang)*sp*CANNON_ASPECT, vy:Math.sin(ang)*sp-(opt.up||0), g:opt.g, drag:opt.drag||1,
+      life:(opt.life[0]+Math.random()*(opt.life[1]-opt.life[0]))|0, ch:cannonRand(opt.chars), col:opt.col(),
+      twinkle:opt.twinkle, settle:opt.settle, kind:opt.kind, art:opt.art });
+  }
+}
+function cannonStain(r,c,ch,col,kind,twinkle){
+  if(r<0||r>streetRow||c<0||c>=COLS) return;
+  const key=r*COLS+c;
+  cannonStains.delete(key);                              // re-insert so the newest counts as newest
+  cannonStains.set(key, { r, c, ch, col, kind, twinkle, born:cannonTick });
+  while(cannonStains.size>CANNON_STAIN_MAX*cannonDensity()) cannonStains.delete(cannonStains.keys().next().value);
+}
+// a puddle / mound of residue centred on column c, sitting on the pavement
+function cannonMound(c, rows, kind, chars, cols){
+  for(let i=0;i<rows.length;i++){
+    const half=rows[i];
+    for(let dc=-half;dc<=half;dc++) cannonStain(streetRow-i, c+dc, cannonRand(chars[i]), cannonRand(cols), kind);
+  }
+}
+// something that stays in the city: art sits on the pavement (bottom row at streetRow-1).
+// `say` is a script of [text, frames] lines (null text = a pause); `temp` objects vanish when it ends.
+function cannonAddObj(o){
+  o.t=0; o.sayI=0; o.sayT=(o.say&&o.say.length)?o.say[0][1]:0;
+  if(o.y===undefined) o.y=streetRow-1;
+  if(!o.say) o.say=[];
+  if(o.x!==undefined) o.x=Math.max(2,Math.min(COLS-3,o.x));
+  cannonObjs.push(o);
+  if(cannonObjs.length>CANNON_OBJ_MAX) cannonObjs.shift();
+  return o;
+}
+function cannonSay(o, text, frames){ o.quip=text; o.quipT=frames; }
+// `hive` (optional {x,y}): the swarm moves in there for good instead of wandering off
+function cannonSwarm(kind, x, y, n, burstSp, hive){
+  const K=CANNON_CRITTERS[kind];
+  for(let i=0;i<n;i++){
+    const a=Math.random()*Math.PI*2, sp=cannonRange(0.3,1)*(burstSp||K.sp);
+    cannonCritters.push({ kind, x, y, vx:Math.cos(a)*sp*CANNON_ASPECT, vy:Math.sin(a)*sp*0.6,
+      hx:hive?hive.x:x, hy:hive?hive.y:y, hive:hive||null,
+      life:hive ? Infinity : (K.life[0]+Math.random()*(K.life[1]-K.life[0]))|0, seed:(Math.random()*8)|0, talkT:0 });
+  }
+  if(cannonCritters.length>CANNON_CRITTER_MAX) cannonCritters.splice(0, cannonCritters.length-CANNON_CRITTER_MAX);
+}
+// a hive / nest hung under the eaves of the building nearest column c; returns where the swarm should live
+function cannonHangHive(c, art, col){
+  const b=cannonNearestBuilding(c, 14, 6);
+  if(!b) return null;
+  const y=b.roof+art.length;                             // bottom row of the hive: just under the roof line
+  cannonAddObj({ x:b.c, y, art, col,
+    step(o){ if(o.honey && Math.random()<0.03)            // bee hives drip honey down to the pavement
+      cannonFx.push({ x:o.x, y:o.y+1, vx:0, vy:0.05, g:0.03, drag:0.95, life:1, ch:'.', col:'#ffb000', settle:'ground', kind:'honey' }); } });
+  const hive=cannonObjs[cannonObjs.length-1];
+  return { x:b.c, y:y+1, obj:hive };
+}
+function cannonShake(){
+  stage.classList.add('shake');
+  clearTimeout(cannonShake._t);
+  cannonShake._t=setTimeout(()=>stage.classList.remove('shake'), 260);
+}
+function cannonDust(c, n){
+  cannonBurst(c, streetRow-1, n||12, { sp:[0.2,0.8], up:0.3, g:0.05, drag:0.9, life:[5,10], chars:['.',"'",'`'], col:()=>cannonRand(['#8a8f99','#a8a090']) });
+}
+
+// flying creatures: bees, wasps and seagulls
+const CANNON_CRITTERS={
+  bee:  { sp:0.9, jit:0.5, hom:0.02,  life:[160,260], frames:['8','%'], cols:['#ffd400','#ffb000'], sky:0.95, talk:0.002, lines:['bzz','bzzz'] },
+  wasp: { sp:1.5, jit:0.9, hom:0.015, life:[260,380], frames:['8','%'], cols:['#ffe000','#ff3a2a'], sky:0.95, talk:0.004, lines:['BZZZT','BZZZZZT','STING!'] },
+  gull: { sp:2.2, jit:0.4, hom:0.01,  life:[300,420], frames:['v','^'], cols:['#f2f2f2','#d8dde6'], sky:0.5,  talk:0.006, lines:['SKRAAA!','MINE!','CHIPS?','SKREEE!'] },
+  // wasps that have learned to work together: tight formation, very little wandering
+  orgwasp: { sp:1.6, jit:0.1, hom:0.12, damp:0.75, life:[1,2], frames:['8','%'], cols:['#ffe000','#ff3a2a'], sky:0.95, talk:0, lines:[] },
+};
+
+// ---- the ammo: how each one flies, and what happens when it bursts (air) or lands ----
+// fly: the sprite in flight; air: goes off at the top of its arc; bounce: bounces this many times first
+const CANNON_AMMO={
+  ball:{ label:'Cannonball', desc:'The classic. A fiery thump on the pavement.', fly:'O', col:'#c8ccd4',
+    land(s,c){ cannonBurst(c, streetRow, 22, { sp:[0.4,1.3], up:0.6, g:0.12, drag:0.95, life:[6,13], chars:['#','%','*','@','.'],
+      col:()=>cannonRand(['#ff9500','#ff5722','#ffd84a','#8a8f99']) }); cannonShake(); cannonRattle(c); } },
+  firework:{ label:'Firework', desc:'Bursts into sparks at the top of its arc.', fly:'^', col:'#ffd84a', air:true,
+    trail(s){ cannonFx.push({ x:s.x, y:s.y, vx:0, vy:0.1, g:0, drag:1, life:3, ch:'.', col:'#ff9500' }); },
+    burst(s,r,c){ const main=cannonRand(CANNON_SPARK);
+      cannonBurst(c, r, 30, { radial:true, sp:[0.7,1.3], g:0.03, drag:0.9, life:[8,15], chars:['*','+','.'], col:()=>Math.random()<0.75?main:'#ffffff' }); } },
+  confetti:{ label:'Confetti', desc:'A party, delivered at speed.', fly:'*', col:'#ff70d0', air:true,
+    burst(s,r,c){ cannonBurst(c, r, 40, { sp:[0.2,1.1], g:0.02, drag:0.93, life:[22,38], chars:[',',"'",'`','~','.'], col:()=>cannonRand(CANNON_SPARK) }); } },
+  melon:{ label:'Watermelon', desc:'Splat.', fly:'@', col:'#3fbf4f',
+    land(s,c){ cannonBurst(c, streetRow-1, 20, { sp:[0.3,1.0], up:0.4, g:0.12, drag:0.93, life:[6,12], chars:[',',"'",'.','*'],
+      col:()=>Math.random()<0.65?'#ff3b4a':(Math.random()<0.5?'#3fbf4f':'#20160f') }); } },
+  duck:{ label:'Rubber duck', desc:'Bounces a couple of times, then sits there quacking about it.', fly:'(o>', col:'#ffe040', bounce:2,
+    land(s,c){ const dir=s.vx>=0?1:-1;
+      cannonAddObj({ x:c, art:[dir>0?'(o>':'<o)'], col:ch=>(ch==='>'||ch==='<')?'#ff9500':'#ffe040', say:[['QUACK!',22]] }); } },
+  glitter:{ label:'Glitter', desc:'It never leaves. Archaeologists would still be finding it in 3026.', fly:'*', col:'#f4f0ff', air:true,
+    trail(s){ if(Math.random()<0.6) cannonFx.push({ x:s.x, y:s.y, vx:(Math.random()-0.5)*0.3, vy:0.05, g:0.02, drag:0.9, life:1, ch:'.',
+      col:cannonRand(CANNON_GLITTER), twinkle:true, settle:'any', kind:'glitter' }); },
+    burst(s,r,c){ cannonBurst(c, r, 70, { sp:[0.1,1.1], g:0.02, drag:0.9, life:[1,2], chars:['*','+','.',"'"], col:()=>cannonRand(CANNON_GLITTER),
+      twinkle:true, settle:'any', kind:'glitter' }); } },
+  bees:{ label:'Bees', desc:'One hive is a nuisance. An airburst of bees is a public health event.', fly:'@', col:'#e0a030', air:true,
+    burst(s,r,c){ cannonBurst(c, r, 10, { sp:[0.2,0.7], g:0.1, drag:0.95, life:[6,12], chars:['#','=','.'], col:()=>'#c08a30' });
+      // they move into a hive under the nearest eaves (honey drips from it), or just leave if there's nowhere
+      const hive=cannonHangHive(c, [' | ','(#)','\\#/'], ch=>ch==='|'?'#8a8f99':ch==='#'?'#c08a30':'#e0a030');
+      if(hive) hive.obj.honey=true;
+      cannonSwarm('bee', c, r, 32, 1.4, hive);
+      cannonAddObj({ temp:true, x:c, y:r+2, art:[], say:[['BZZZZZZZZZZ',30]] }); } },
+  cement:{ label:'Wet cement', desc:"It lands, it sets, and now that's a feature of the city.", fly:'#', col:'#8a8e96',
+    land(s,c){ const half=4+((Math.random()*3)|0);
+      cannonMound(c, [half, half-1, half-3], 'cement', [['%','#'],['#','%','@'],['.','-','~']], ['#6b6f77']);
+      cannonBurst(c, streetRow-1, 10, { sp:[0.2,0.7], up:0.3, g:0.12, drag:0.9, life:[4,8], chars:['.',','], col:()=>'#6b6f77' });
+      cannonAddObj({ temp:true, x:c, y:streetRow-3, art:[], say:[['*SPLORP*',12],[null,60],["it's set. it's a landmark now.",45]] }); } },
+  custard:{ label:'Custard', desc:'Brief joy, then a long and sticky regret.', fly:'U', col:'#ffd75e',
+    land(s,c){
+      cannonMound(c, [2], 'custard', [['~','~','.']], ['#ffd75e','#f5c542']);
+      cannonBurst(c, streetRow-1, 14, { sp:[0.2,0.9], up:0.4, g:0.12, drag:0.92, life:[5,10], chars:['.',',',"'"], col:()=>'#ffd75e' });
+      // most of it splashes up the front of the nearest building, then drips slowly down the wall
+      const b=cannonNearestBuilding(c, 10, 5), drips=[];
+      if(b){
+        const top=Math.max(b.roof+1, streetRow-1-(3+((Math.random()*6)|0)));
+        for(let dr=-1;dr<=1;dr++) for(let dc=-3;dc<=3;dc++){
+          if(Math.abs(dc)+Math.abs(dr)*2>3 || Math.random()<0.2) continue;
+          if(cannonRoof(b.c+dc)>=0 && cannonRoof(b.c+dc)<=top+dr) cannonStain(top+dr, b.c+dc, cannonRand(['o','~','@']), cannonRand(['#ffd75e','#f5c542']), 'custard');
+        }
+        for(let dc=-2;dc<=2;dc++) if(Math.random()<0.7 && cannonRoof(b.c+dc)>=0 && cannonRoof(b.c+dc)<=top) drips.push({ c:b.c+dc, r:top+1, speed:cannonRange(0.04,0.12) });
+      }
+      cannonAddObj({ x:c, y:streetRow-2, art:[], col:()=>'#ffd75e', drips,
+        say:[['YUM!',14],[null,25],["...it's so sticky",35],[null,45],['why is it still sticky',40]],
+        step(o){
+          for(const d of o.drips){                         // each drip creeps down the wall, leaving a streak
+            if(d.done) continue;
+            d.r+=d.speed;
+            const r=Math.floor(d.r);
+            if(r>=streetRow){ d.done=true; cannonStain(streetRow, d.c, '~', '#f5c542', 'custard'); continue; }
+            cannonStain(r, d.c, Math.random()<0.7?'|':':', '#f5c542', 'custard');
+          }
+          return o.sayI<o.say.length || o.drips.some(d=>!d.done); } }); } },
+  lego:{ label:'Lego bricks', desc:'Every pavement turns into a barefoot nightmare.', fly:'n', col:'#e3000b',
+    land(s,c){ for(let i=0;i<45;i++) cannonFx.push({ x:c, y:streetRow-1, vx:(Math.random()-0.5)*3.2, vy:-0.3-Math.random()*1.2, g:0.12, drag:0.97,
+        life:1, ch:cannonRand(['n','m','=']), col:cannonRand(CANNON_LEGO), settle:'ground', kind:'lego' });
+      cannonAddObj({ temp:true, x:c, y:streetRow-2, art:[], say:[['*CLATTER*',12],[null,15],['OW!',10],['OW! OW!',12],['who left these here',35]] }); } },
+  piano:{ label:'Piano', desc:'A cartoon classic, and very bad news in real life.', fly:'[III]', col:'#a0522d',
+    land(s,c){ cannonShake(); cannonDust(c, 18); cannonRattle(c);
+      cannonAddObj({ x:c, art:[' ________ ','|########|','|IIIIIIII|','|_/    \\_|'],
+        col:(ch,i)=>i===2?(ch==='I'?'#f4f4f4':'#a0522d'):(ch==='#'?'#7a3e20':'#a0522d'),
+        say:[['*CLANG-PLONK*',16],[null,10],['(that was a C minor)',35]] }); } },
+  durian:{ label:'Durian', desc:'The smell would close schools.', fly:'<@>', col:'#b5b02a',
+    land(s,c){ cannonAddObj({ x:c, art:[' ^^^ ','<@@@>'], col:ch=>(ch==='@')?'#b5b02a':'#8a8a20',
+      say:[['*squelch*',12],[null,40],['SCHOOLS CLOSED',60],[null,80],['the smell has reached the next town',50]],
+      // windows shut and lights go off, spreading out from the durian as the smell does
+      windows(o){ const R=Math.min(COLS, o.t*0.12); return R<1 ? null : { l:o.x-R, r:o.x+R, col:()=>'#22262e' }; },
+      step(o){ if(o.t<700 && Math.random()<0.8){                // the stink spreads further the longer it sits
+        const R=Math.min(COLS, 4+o.t*0.25);
+        cannonFx.push({ x:o.x+(Math.random()*2-1)*R, y:streetRow-1, vx:(Math.random()-0.5)*0.2, vy:-0.15-Math.random()*0.15, g:0, drag:1,
+          life:(12+Math.random()*12)|0, ch:cannonRand(['~','~',"'",'.']), col:cannonRand(['#7fae3a','#a3b83a','#5f8f2a']) }); } } }); } },
+  gulls:{ label:'Seagulls', desc:"They're already up there and furious. Don't give them speed.", fly:'v', col:'#f2f2f2', air:true,
+    burst(s,r,c){ cannonSwarm('gull', c, r, 7, 3); } },
+  lobsters:{ label:'Live lobsters', desc:"They'd be confused, angry and pinching everyone.", fly:'[#]', col:'#b07a40',
+    land(s,c){ cannonBurst(c, streetRow-1, 10, { sp:[0.3,0.9], up:0.4, g:0.12, drag:0.93, life:[5,10], chars:['/','\\','-'], col:()=>'#b07a40' });
+      for(let k=-1;k<=1;k++){
+        const vx=(Math.random()<0.5?-1:1)*cannonRange(0.25,0.55);
+        cannonAddObj({ x:c+k*3, vx, art:o=>{ const claws=((o.t>>2)&1)?'(\\/)':'(||)'; return [o.vx>0?'='+claws:claws+'=']; },
+          col:ch=>ch==='='?'#d83a2a':'#ff4a3a', say:k===0?[['*crate breaks*',12]]:[], mode:'walk',
+          step(o){
+            if(o.mode==='walk'){
+              o.x+=o.vx;
+              if(o.x<3||o.x>COLS-4||Math.random()<0.01) o.vx=-o.vx;
+              // now and then one has a go at climbing the wall it's in front of
+              if(Math.random()<0.004){ const roof=cannonRoof(Math.round(o.x));
+                if(roof>=0 && streetRow-roof>5){ o.mode='up'; o.top=Math.max(roof+1, streetRow-1-(3+((Math.random()*6)|0))); } }
+            } else if(o.mode==='up'){
+              o.y-=0.35; if(o.y<=o.top){ o.y=o.top; o.mode='hold'; o.hold=40; cannonSay(o, cannonRand(['nice view','i live here now','PINCH!']), 18); }
+            } else if(o.mode==='hold'){ if(--o.hold<=0) o.mode='down'; }
+            else { o.y+=0.35; if(o.y>=streetRow-1){ o.y=streetRow-1; o.mode='walk'; } }
+            if(!o.quipT && Math.random()<0.006) cannonSay(o, cannonRand(['PINCH!','SNIP SNIP','where am i','PINCH!!']), 14); } });
+      } } },
+  tan:{ label:'Fake tan', desc:'The whole city would be orange for two weeks.', fly:'o', col:'#ff8c1a', air:true,
+    burst(s,r,c){ cannonBurst(c, r, 40, { sp:[0.3,1.2], g:0.03, drag:0.92, life:[15,25], chars:['.',"'",'`',':'], col:()=>cannonRand(['#ff8c1a','#ffa040','#e07020']) });
+      cannonTan={ x:c, t:0, life:600 };
+      cannonAddObj({ temp:true, x:c, y:Math.max(3,r+2), art:[], say:[[null,25],['it will fade in about two weeks',45]] }); } },
+  bowling:{ label:'Bowling ball', desc:'Basically just ammunition with finger holes.', fly:'O', col:'#5a6ad8',
+    land(s,c){ cannonShake(); cannonDust(c, 8);
+      cannonAddObj({ x:c, vx:Math.max(0.5, Math.abs(s.vx)*0.6), art:['O'], col:()=>'#5a6ad8', say:[['*THUD*',10]],
+        step(o){ o.x+=o.vx; o.vx*=0.997; if(o.vx<0.03) o.vx=0; return o.x<COLS+2; } }); } },
+  beans:{ label:'Tin of beans', desc:"Opened. It wouldn't be dangerous, just disappointing.", fly:'[o]', col:'#b0b4bc',
+    land(s,c){ for(let k=2;k<=5;k++) cannonStain(streetRow-1, c+k, cannonRand(['o','o',':','.']), cannonRand(['#e8742a','#d0601e']), 'beans');
+      cannonAddObj({ x:c, art:[' _/','|_|'], col:()=>'#b0b4bc', say:[['*plop*',10],[null,12],['...oh. beans.',35]] }); } },
+  car:{ label:'Car', desc:'A whole car. It lands on its wheels, mostly, and the alarm never stops.', fly:'[oo]', col:'#e04848', bounce:1,
+    land(s,c){ cannonShake(); cannonDust(c, 16); cannonRattle(c);
+      cannonBurst(c, streetRow-2, 8, { sp:[0.3,0.9], up:0.5, g:0.12, drag:0.93, life:[5,10], chars:[',',"'"], col:()=>'#bfe6ff' });
+      const paint=cannonRand(['#e04848','#4880e0','#e0c040','#40c080','#e0e0e8','#a060e0']);
+      cannonAddObj({ x:c, seed:(Math.random()*90)|0, art:['  _____  ',' /_|_|_\\ ','|_O___O_|'],
+        // hazard lights at each end blink while the alarm goes
+        col:(ch,i,o)=>ch==='O'?'#c8ccd4':(i===1&&ch==='|')?'#bfe6ff':(i===2&&(ch==='|')&&((o.t>>2)&1))?'#ffa500':paint,
+        say:[['*CRUNCH*',14],[null,10],['WEE-OO WEE-OO',30]],
+        step(o){ const ph=(o.t+o.seed)%90;              // the alarm, forever, with the occasional bystander
+          if(o.sayI>=o.say.length && ph===0) cannonSay(o, cannonRand(['WEE-OO WEE-OO','WEE-OO WEE-OO','BWAAP BWAAP','is that YOUR car?']), 26); } }); } },
+  sofa:{ label:'Sofa', desc:'Physics says it lands upside down on a car.', fly:'[==]', col:'#c0504d',
+    land(s,c){ cannonShake(); cannonDust(c, 14);
+      cannonBurst(c, streetRow-2, 10, { sp:[0.3,0.9], up:0.5, g:0.12, drag:0.93, life:[5,10], chars:[',',"'"], col:()=>'#bfe6ff' });
+      cannonAddObj({ x:c, art:['  |      |  ',' [########] ',' _/______\\_ ','|_O______O_|'],
+        col:(ch,i)=>i===0?'#8b5a2b':i===1?'#c0504d':(ch==='O'?'#c8ccd4':'#6fa8dc'),
+        say:[['*CRUNCH*',14],[null,12],['physics.',35]] }); } },
+  mixtape:{ label:'Mixtapes', desc:"Unsolicited. There'd be emotional damage across the postcode.", fly:'o=o', col:'#d8d8d8', air:true,
+    burst(s,r,c){ cannonBurst(c, r, 10, { sp:[0.3,1.2], g:0.06, drag:0.95, life:[1,2], chars:['o'], art:'o=o', col:()=>cannonRand(['#d8d8d8','#b8b8c8','#f0e0a0']),
+        settle:'ground', kind:'tape' });
+      cannonAddObj({ temp:true, x:c, y:streetRow-2, art:[],
+        say:[[null,20],['track 7 is about me??',35],[null,25],['is this... a cry for help',35],[null,25],['who still owns a tape player',35]],
+        step(o){
+          if(o.lastI!==o.sayI){ o.lastI=o.sayI; o.x=10+Math.random()*(COLS-20); }   // a different neighbour each time
+          if(o.t<360 && Math.random()<0.35) cannonFx.push({ x:3+Math.random()*(COLS-6), y:streetRow-1, vx:0, vy:-0.2, g:0, drag:1,
+            life:(15+Math.random()*15)|0, ch:'<', art:'</3', col:cannonRand(['#ff6b9a','#ff3b6b','#d070ff']) });
+          return o.t<360 || o.sayI<o.say.length; } }); } },
+  blobby:{ label:'Mr Blobby', desc:'No reason given. Just no.', fly:'(o)', col:'#ff69b4', bounce:2,
+    land(s,c){ cannonShake();
+      cannonAddObj({ x:c, bx:c, art:['  ____  ',' (o  o) ','( :  : )',' (____) ','  d  b  '],
+        col:ch=>(ch===':'||ch==='d'||ch==='b')?'#ffe040':ch==='o'?'#ffffff':'#ff69b4',
+        say:[['BLOBBY!',12],['BLOBBY!',12],['BLOBBY!!',18]],
+        // every BLOBBY makes the windows around him flash, alternating pink and yellow
+        windows(o){
+          const shouting=o.quip || (o.sayI<o.say.length && o.say[o.sayI][0]);
+          if(!shouting) return null;
+          const col=(o.quip ? (o.quipN&1) : (o.sayI&1)) ? '#ffe040' : '#ff69b4';
+          return { l:o.bx-15, r:o.bx+15, col:()=>col };
+        },
+        step(o){ o.x=o.bx+(((o.t>>2)&1)?1:0);
+          if(o.sayI>=o.say.length && !o.quipT && Math.random()<0.004){ o.quipN=(o.quipN||0)+1; cannonSay(o, 'BLOBBY!', 12); } } }); } },
+  cats:{ label:'Cat', desc:"They'd land on their feet and then spend years planning revenge.", fly:'^.^', col:'#f0a040',
+    land(s,c){ const fur=cannonRand(['#f0a040','#b0b0b8','#e8e0d0','#8a7a6a']);
+      cannonAddObj({ x:c, seed:(Math.random()*50)|0,
+        art:o=>{ const face=((o.t+o.seed)%50<10)?'( -.- )':'( o.o )';
+          return o.perched ? [' /\\_/\\ ', face] : [' /\\_/\\ ', face, ' > ^ < ']; },
+        col:ch=>(ch==='o'||ch==='-')?'#7dff6a':fur,
+        say:[['*lands on feet*',16],[null,18],['I will remember this.',40]],
+        step(o){
+          // once it has said its piece, it climbs up to the nearest rooftop to stare at the cannon from there
+          if(o.sayI>=o.say.length && !o.perched){
+            if(!o.goal){ const b=cannonNearestBuilding(Math.round(o.x), 12, 6); o.goal=b ? { x:b.c, y:b.roof-1 } : 'stay'; }
+            if(o.goal!=='stay'){
+              if(Math.abs(o.x-o.goal.x)>0.5) o.x+=Math.sign(o.goal.x-o.x)*0.4;
+              else if(o.y>o.goal.y){ o.x=o.goal.x; o.y=Math.max(o.goal.y, o.y-0.34); }
+              else { o.perched=true; cannonSay(o, '...', 20); }
+            }
+          }
+          if(o.sayI>=o.say.length && !o.quipT && Math.random()<0.002)
+            cannonSay(o, cannonRand(['I will remember this.','revenge plans: 4% complete','I know where the cannon sleeps','...']), 35); } }); } },
+  wasps:{ label:"Wasps' nest", desc:"It's the bees again, only angrier and with no honey to make up for it.", fly:'(@)', col:'#c09a60',
+    land(s,c){ cannonDust(c, 8);
+      // the wasps pour out of the broken nest and build a new paper one under the nearest eaves
+      const nest=cannonHangHive(c, [' | ','(@)','(@)'], ch=>ch==='|'?'#8a8f99':'#a89a80');
+      cannonAddObj({ x:c, art:['(@@)'], col:()=>'#c09a60', say:[['*crack*',10],[null,15],['BZZZZZZT',30]],
+        step(o){ if(o.t<150 && o.t%3===0) cannonSwarm('wasp', o.x, o.y-1, 1, 1.2, nest); } }); } },
+
+  teeth:{ label:'Teeth', desc:'Just loose teeth, thousands of them, with no explanation.', fly:'n', col:'#f4f0e0', air:true,
+    burst(s,r,c){ cannonBurst(c, r, 150, { sp:[0.2,1.6], g:0.04, drag:0.92, life:[1,2], chars:['n','u','v'], col:()=>cannonRand(['#f4f0e0','#e8e0c8','#fffaf0']),
+        settle:'any', kind:'teeth' });
+      cannonAddObj({ temp:true, x:c, y:streetRow-2, art:[], say:[[null,45],['...whose teeth ARE these',35]] }); } },
+  yoghurt:{ label:'Warm yoghurt', desc:"It's not the impact that gets you, it's the temperature.", fly:'U', col:'#f0ece0',
+    land(s,c){ cannonMound(c, [3,1], 'yoghurt', [['~','~','.'],['o','~']], ['#f0ece0','#e8e4d4']);
+      cannonBurst(c, streetRow-1, 12, { sp:[0.2,0.8], up:0.4, g:0.12, drag:0.92, life:[5,10], chars:['.',','], col:()=>'#f0ece0' });
+      cannonAddObj({ x:c, y:streetRow-2, art:[], col:()=>'#fff', say:[['*splut*',10],[null,15],["it's... warm",30],[null,20],['why is it WARM',35]],
+        step(o){ if(o.t<300 && Math.random()<0.3)      // it steams. it shouldn't steam.
+            cannonFx.push({ x:o.x+(Math.random()-0.5)*6, y:streetRow-1, vx:(Math.random()-0.5)*0.15, vy:-0.2, g:0, drag:1, life:(10+Math.random()*8)|0,
+              ch:cannonRand(['~','(',')']), col:'#d8d8d8' });
+          return o.t<300 || o.sayI<o.say.length; } }); } },
+  toenails:{ label:'Toenail clippings', desc:'One clipping is gross. A city-wide drizzle of them is a horror film.', fly:'c', col:'#e8dcb0', air:true,
+    burst(s,r,c){ cannonDrizzle(2, COLS-3, 150, 0.8, ()=>({ vx:(Math.random()-0.5)*0.2, vy:0.3, g:0.02, drag:0.95, life:1,
+        ch:cannonRand(['(',')','c','`']), col:cannonRand(['#e8dcb0','#d8c898','#f0e8c8']), settle:'any', kind:'toenails' }));
+      cannonAddObj({ temp:true, x:Math.round(COLS/2), y:streetRow-2, art:[], say:[[null,30],['AAAAAAAAAAAA',30]] }); } },
+  socks:{ label:'Damp socks', desc:"Every single one lands on someone's neck.", fly:'J', col:'#8a9ab0', air:true,
+    burst(s,r,c){ cannonDrop(c, r, 8, { sp:[0.3,1.3], g:0.06, drag:0.95, ch:'J', col:'#8a9ab0',
+      onLand(cc){                                        // ...on the neck of whoever was standing there, who then leaves
+        const dir=Math.random()<0.5?-1:1;
+        cannonAddObj({ x:cc, art:[' o~','/|\\','/ \\'], col:ch=>ch==='~'?'#8a9ab0':'#c0c8d0',
+          say:[[cannonRand(['EUGH','it\'s DAMP','why is it always the neck','NOOOO']),25]],
+          step(o){ if(o.sayI>=o.say.length) o.x+=dir*0.4; return o.x>-3 && o.x<COLS+3; } }); } }); } },
+  dolls:{ label:'Porcelain dolls', desc:'They all land sitting upright and facing your window.', fly:'(oo)', col:'#f4e8e0', air:true,
+    burst(s,r,c){ cannonDrop(c, r, 7, { sp:[0.3,1.2], g:0.04, drag:0.94, ch:'o', art:'(oo)', col:'#f4e8e0', settle:'any',
+      onLand(cc, rr){                                    // upright, facing out, wherever they land (ledges included)
+        cannonAddObj({ x:cc, y:cannonLandY(rr), art:[' ,, ','(oo)','/||\\'],
+          col:(ch,i)=>i===0?'#d8b060':i===1?(ch==='o'?'#5080ff':'#f4e8e0'):'#d0a0c0',
+          step(o){ if(!o.quipT && Math.random()<0.0015) cannonSay(o, cannonRand(['hello','...','we see you']), 20); } }); } }); } },
+  eels:{ label:'Live eels', desc:"They're slippery, furious and absolutely everywhere.", fly:'~~>', col:'#5fb8a0',
+    land(s,c){ cannonBurst(c, streetRow-1, 10, { sp:[0.2,0.8], up:0.3, g:0.12, drag:0.92, life:[4,8], chars:['.',','], col:()=>'#4a8aa0' });
+      for(let k=0;k<5;k++) cannonAddObj({ x:c+(k-2)*2, vx:(Math.random()<0.5?-1:1)*cannonRange(0.6,1.0), mode:'walk',
+        art:o=>{ const w=((o.t>>1)&1); return [o.vx>0 ? (w?'~^~>':'^~^>') : (w?'<~^~':'<^~^')]; },
+        col:ch=>(ch==='>'||ch==='<')?'#8fe0c0':'#5fb8a0',
+        step(o){ cannonWalker(o, 0.02, ['SLAP','*thrash*','zzzt'], ['*wriggles*','SLAP']); } }); } },
+  hair:{ label:'Hair', desc:'Not wigs, just loose hair in clumps of unknown origin.', fly:'&', col:'#a0522d', air:true,
+    burst(s,r,c){ cannonBurst(c, r, 28, { sp:[0.2,1.2], g:0.03, drag:0.92, life:[1,2], chars:['&','%','@','~'],
+        col:()=>cannonRand(['#6a4a30','#8a8a94','#d8b060','#a0522d','#5a4a44']), settle:'any', kind:'hair' });
+      cannonAddObj({ temp:true, x:c, y:streetRow-2, art:[], say:[[null,35],['whose IS this',35]] }); } },
+  mayo:{ label:'Mayonnaise', desc:'Picture it in July, at volume.', fly:'@', col:'#f6f0d0',
+    land(s,c){ cannonShake();
+      cannonMound(c, [6,4,1], 'mayo', [['~','~','.'],['o','@','~'],['.','o']], ['#f6f0d0','#ece4b8']);
+      cannonFacadeSplat(c, 22, ['o','@','~'], ['#f6f0d0','#ece4b8'], 'mayo');
+      cannonAddObj({ x:c, y:streetRow-2, art:[], col:()=>'#fff', say:[['*SPLOOSH*',12],[null,20],["it's July.",35],[null,30],['the smell is a whole season',35]],
+        step(o){ if(o.t<300 && Math.random()<0.4)      // heat shimmer off the mayo
+            cannonFx.push({ x:o.x+(Math.random()-0.5)*12, y:streetRow-1, vx:0, vy:-0.12, g:0, drag:1, life:(10+Math.random()*10)|0, ch:'~', col:'#9a9a7a' });
+          return o.t<300 || o.sayI<o.say.length; } }); } },
+  history:{ label:'Your browser history', desc:"It's printed out and sorted by date.", fly:'[=]', col:'#f0f0e8', air:true,
+    burst(s,r,c){ cannonBurst(c, r, 24, { sp:[0.2,1.0], g:0.015, drag:0.9, life:[1,2], chars:['='], art:'[=]', col:()=>'#f0f0e8', settle:'any', kind:'paper' });
+      const day=k=>{ const d=new Date(Date.now()-k*86400000); return d.toISOString().slice(0,10); };
+      cannonAddObj({ x:c, art:['|'+day(2)+'|','|'+day(1)+'|','|'+day(0)+'|'], col:ch=>ch==='|'?'#c0c0b8':'#9ad',
+        say:[['*thud*',10],[null,15],['...sorted by date. how thoughtful.',40],[null,40],['who searched THAT at 3am',40]] }); } },
+  bread:{ label:'Wet bread', desc:'Calling it "soggy" doesn\'t cover how bad this is.', fly:'(_)', col:'#d8c090',
+    land(s,c){ cannonMound(c, [3], 'bread', [[':','.',',']], ['#a89878','#b8a888']);
+      cannonAddObj({ x:c, art:[' .~~. ','(____)'], col:ch=>ch==='~'?'#b8a070':'#d8c090',
+        say:[['*squelch*',10],[null,15],['"soggy" does not cover this',40]] }); } },
+  dummies:{ label:'Ventriloquist dummies', desc:"You'd hear some of them laughing on the way down.", fly:'|o|', col:'#f0d8c0', air:true,
+    burst(s,r,c){ cannonDrop(c, r, 5, { sp:[0.3,1.0], g:0.05, drag:0.95, ch:'o', art:'(o)', col:'#f0d8c0',
+      talkLines:['HA HA HA','HAHAHAHA','heh heh heh'],
+      onLand(cc){ cannonAddObj({ x:cc, art:o=>['.-.', (o.quip && ((o.t>>1)&1))?'|O|':'|-|', '[#]'],
+        col:(ch,i)=>i===2?'#6a6ad0':ch==='O'?'#c03030':'#f0d8c0',
+        step(o){ if(!o.quipT && Math.random()<0.004) cannonSay(o, cannonRand(['HA HA HA',"gottle o' geer","who's a good boy then",'heh heh']), 18); } }); } }); } },
+  reports:{ label:'Your old school reports', desc:'Every comment says something like "Michelle talks too much."', fly:'[=]', col:'#f0f0e8', air:true,
+    burst(s,r,c){ cannonBurst(c, r, 30, { sp:[0.2,1.1], g:0.015, drag:0.9, life:[1,2], chars:['='], art:'[=]', col:()=>'#f0f0e8', settle:'any', kind:'paper' });
+      cannonAddObj({ temp:true, x:c, y:streetRow-2, art:[],
+        say:[[null,15],['"Michelle talks too much."',40],[null,15],['"Could try harder."',35],[null,15],['"Easily distracted by the window."',40],
+             [null,15],['"Must stop drawing explosions in the margins."',45],[null,15],['"Michelle talks too much." (again)',40]],
+        step(o){ if(o.lastI!==o.sayI){ o.lastI=o.sayI; o.x=12+Math.random()*(COLS-24); } return o.sayI<o.say.length; } }); } },
+  earwax:{ label:'Ear wax', desc:"I'm not elaborating on this one.", fly:'o', col:'#c8902a',
+    land(s,c){ cannonMound(c, [2,0], 'earwax', [['~','o'],['o']], ['#c8902a','#b07a20']);
+      cannonAddObj({ temp:true, x:c, y:streetRow-2, art:[], say:[[null,15],['no.',25]] }); } },
+  phones:{ label:'Ringing phones', desc:"They'd land in gutters and keep ringing for days, and you'd never know who's calling.", fly:'[=]', col:'#c8ccd4', air:true,
+    burst(s,r,c){ cannonDrop(c, r, 4, { sp:[0.3,1.2], g:0.06, drag:0.95, ch:'=', art:'[=]', col:'#c8ccd4',
+      onLand(cc){ cannonAddObj({ x:cc, bx:cc, seed:(Math.random()*70)|0, art:['[=]'], col:ch=>ch==='='?'#7dff6a':'#c8ccd4',
+        step(o){ const ph=(o.t+o.seed)%70;                // rings every few seconds, forever, buzzing about as it does
+          if(ph===0) cannonSay(o, cannonRand(['RING RING','RING RING','*unknown number*','RING RING RING']), 22);
+          o.x=o.bx+((ph<22 && (o.t&1))?1:0); } }); } }); } },
+  orgwasps:{ label:'Organised wasps', desc:"Wasps that have learned to work together. That's not a nest any more, it's an organisation.", fly:'(@)', col:'#ffe000',
+    land(s,c){ cannonDust(c, 8);
+      cannonHangHive(c, ['  |  ','[HQ] ','(@@) '], ch=>ch==='|'?'#8a8f99':(ch==='H'||ch==='Q'||ch==='['||ch===']')?'#ffe000':'#a89a80');
+      // the formation's leader: a point in the sky that patrols back and forth, issuing memos
+      const lead=cannonAddObj({ x:c, y:Math.max(3,Math.floor(streetRow*0.3)), art:[], col:()=>'#fff', vx:0.25,
+        say:[[null,20],['ALL HANDS: BZZZ',35]],
+        step(o){ o.x+=o.vx; if(o.x<12||o.x>COLS-12) o.vx=-o.vx;
+          if(o.sayI>=o.say.length && !o.quipT && Math.random()<0.006)
+            cannonSay(o, cannonRand(['MEETING AT 3','Q3 STINGING TARGETS: MET','new policy: sting first','per my last bzz','circling back']), 30); } });
+      // 24 wasps in a 3 x 8 block that holds its shape around the leader (they're the last 24 added)
+      const n=24;
+      cannonSwarm('orgwasp', c, streetRow-1, n, 1.5);
+      for(let k=0;k<n;k++){ const b=cannonCritters[cannonCritters.length-n+k]; if(!b) continue;
+        b.life=Infinity; b.slot={ o:lead, dx:((k%8)-3.5)*2.2, dy:Math.floor(k/8)-1 }; } } },
+  pigeons:{ label:'Pigeons with change', desc:"Pigeons with spare change. They'd start paying for things.", fly:'v', col:'#9aa0b0', air:true,
+    burst(s,r,c){ cannonDrop(c, r, 6, { sp:[0.3,1.2], g:0.05, drag:0.95, ch:'v', col:'#9aa0b0',
+      onLand(cc){ cannonAddObj({ x:cc, dir:Math.random()<0.5?-1:1, pause:0,
+        art:o=>[o.dir>0?"('>":"<')"], col:ch=>(ch==='>'||ch==='<')?'#e0a040':'#9aa0b0',
+        step(o){
+          if(o.pause>0) o.pause--;
+          else { o.x+=o.dir*0.25; if(Math.random()<0.02) o.pause=20; if(Math.random()<0.01||o.x<3||o.x>COLS-4) o.dir=-o.dir; }
+          if(!o.quipT && Math.random()<0.004){            // pays for something, leaving the coin behind
+            cannonSay(o, cannonRand(['one pasty please','keep the change','*coo* tap to pay','a single to the next town','two coffees, one for Gary']), 30);
+            cannonStain(streetRow, Math.round(o.x)+o.dir, 'o', '#ffd84a', 'coin');
+          } } }); } }); } },
+  tea:{ label:'Lukewarm tea', desc:"It wouldn't hurt, it would just disappoint, and it's the only one on here that feels genuinely British.", fly:'c[_]', col:'#e8e8e8',
+    land(s,c){ cannonMound(c, [2], 'tea', [['~','~','.']], ['#c09060','#a87a50']);
+      cannonAddObj({ x:c, art:['c[_]'], col:ch=>ch==='_'?'#c09060':'#e8e8e8',
+        say:[['*clink*',8],[null,15],['...lukewarm.',30],[null,30],["ah well, mustn't grumble",40]] }); } },
+  snails:{ label:'Snails', desc:'Every surface in the city would be crunchy at night.', fly:'@', col:'#c08850', air:true,
+    burst(s,r,c){ cannonDrop(c, r, 24, { sp:[0.2,1.5], g:0.04, drag:0.93, ch:'@', col:'#c08850', settle:'any', onLand:(cc,rr)=>cannonAddSnail(rr,cc) }); } },
+  orbeez:{ label:'Orbeez', desc:'Hundreds of little water beads. They bounce everywhere, and then they start to grow.', fly:'o', col:'#7fd8ff', air:true,
+    burst(s,r,c){
+      for(let i=0;i<120;i++){ const a=Math.random()*Math.PI*2, sp=cannonRange(0.2,1.4);
+        cannonFx.push({ x:c, y:r, vx:Math.cos(a)*sp*CANNON_ASPECT, vy:Math.sin(a)*sp, g:0.08, drag:0.97, life:1, ch:'.',
+          col:cannonRand(['#7fd8ff','#ff7fc8','#b6ff7f','#ffe07f','#c49bff','#7fffd4']), settle:'ground', kind:'orbeez', bounce:4, friction:0.95 }); }
+      cannonAddObj({ temp:true, x:c, y:streetRow-2, art:[], say:[['*boing boing boing*',25],[null,120],["...are they getting bigger?",40]] }); } },
+  marbles:{ label:'Marbles', desc:'Every one rolls to exactly where someone is about to step.', fly:'o', col:'#9ad8ff',
+    land(s,c){ cannonShake();
+      for(let i=0;i<30;i++) cannonFx.push({ x:c, y:streetRow-1, vx:(Math.random()-0.5)*3.6, vy:-0.4-Math.random()*1.2, g:0.12, drag:1, life:1, ch:'o',
+        col:cannonRand(['#9ad8ff','#ff8080','#80ffa0','#ffd080','#e0e0ff','#ff9de2']), settle:'ground', kind:'marble', glint:true, bounce:2, friction:0.985 });
+      cannonAddObj({ temp:true, x:c, y:streetRow-2, art:[], say:[['*CLACK CLACK CLACK*',20],[null,30],['WHOA-',12],['*thud*',15]] }); } },
+  // ---- Christmas (the tab only appears from 15 November to 31 December; see CANNON_CATS) ----
+  jumper:{ label:'Christmas jumper', desc:"It lights up and plays music. The batteries are dying, so it's slowed-down Jingle Bells, forever.", fly:'/\\/\\', col:'#c03030',
+    land(s,c){ cannonAddObj({ x:c, art:['/\\__/\\','|*o*o|','|o*o*|'], song:0,
+      // the lights chase round in four colours, and keep dropping out as the batteries fade
+      col:(ch,i,o,j)=>ch!=='o' ? (ch==='*'?'#f0f0f0':'#c03030')
+        : (((o.t>>4)%5)===0 && ((i+j)&1)) ? '#3a3a3a' : ['#ff4040','#40ff60','#ffd040','#4080ff'][(((o.t>>3)+i+j)%4)],
+      say:[['*fwump*',10],[null,15]],
+      step(o){ if(o.sayI>=o.say.length && !o.quipT && o.t%70===0){
+        const words=['jiiiingle beeeells...','jiiiingle beeeells...','jiiiingle aaaall theeee waaaaay...','(batteries low)'];
+        cannonSay(o, words[o.song++ % words.length], 40); } } }); } },
+  crackerjokes:{ label:'Cracker jokes', desc:'No crackers, just the jokes, raining down. Nobody laughs.', fly:'[?]', col:'#e8e0c0', air:true,
+    burst(s,r,c){
+      cannonDrizzle(2, COLS-3, 120, 0.5, ()=>({ vx:(Math.random()-0.5)*0.3, vy:0.2, g:0.01, drag:0.92, life:1, ch:'=', art:'[=]',
+        col:cannonRand(['#e8e0c0','#ff8080','#80d090']), settle:'any', kind:'paper' }));
+      cannonAddObj({ temp:true, x:c, y:streetRow-2, art:[],
+        say:[[null,15],['Why did the turkey join the band? It had the drumsticks.',45],['...',20],
+             ['Who hides in the bakery at Christmas? A mince spy.',45],['...',20],
+             ['What do snowmen eat for breakfast? Frosted flakes.',45],['*silence*',25],
+             ['What do you call a rude reindeer? Rude-olph.',45],['...',30]],
+        step(o){ if(o.lastI!==o.sayI){ o.lastI=o.sayI; o.x=20+Math.random()*(COLS-40); } return o.sayI<o.say.length; } }); } },
+  elves:{ label:'Elves on the Shelf', desc:'Thousands of them, all landing on windowsills, and none of them blink.', fly:'^', col:'#e03030', air:true,
+    burst(s,r,c){
+      // an elf is a red hat over a face; most catch on a windowsill on the way down, the rest end up on the pavement
+      cannonDrop(c, r, 220, { sp:[0.2,1.7], g:0.03, drag:0.92, ch:'^', col:'#e03030', settle:'any',
+        onLand(cc, rr){ cannonStain(rr-1, cc, '^', cannonRand(['#e03030','#30a050']), 'elf'); cannonStain(rr, cc, 'o', '#f0d0b0', 'elf'); } });
+      cannonAddObj({ temp:true, x:c, y:streetRow-2, art:[], say:[[null,70],["they're watching",35],[null,40],["they haven't blinked once",35]] }); } },
+  sprouts:{ label:'Brussels sprouts', desc:"Overboiled to a grey mush. It'd be a sulphur cloud over the whole city by lunchtime.", fly:'o', col:'#7a8a5a',
+    land(s,c){ cannonMound(c, [4,2], 'sprouts', [['~','.','o'],['o','@']], ['#7a8070','#8a9078','#6a7a5a']);
+      cannonAddObj({ x:c, y:streetRow-2, art:[], col:()=>'#fff',
+        say:[['*splorch*',10],[null,30],['they were boiled for three hours',40],[null,80],['the whole city smells of sprouts now',45]],
+        step(o){ if(o.t<700){                            // a sulphur haze that spreads out over the sky until it covers everything
+          const R=Math.min(COLS, 6+o.t*0.3);
+          for(let k=0;k<2;k++) if(Math.random()<0.7) cannonFx.push({ x:o.x+(Math.random()*2-1)*R, y:Math.random()*(streetRow-1),
+            vx:(Math.random()-0.5)*0.2, vy:(Math.random()-0.5)*0.05, g:0, drag:1, life:(25+Math.random()*25)|0,
+            ch:cannonRand(['~','~','.',"'"]), col:cannonRand(['#b8c060','#9aa850','#c8c878']) }); }
+          return o.t<700 || o.sayI<o.say.length; } }); } },
+  xmascards:{ label:'Christmas cards', desc:`From people you forgot to send one to. There are hundreds, and every one says "Hope you're well!!" in a tone that isn't.`, fly:'[*]', col:'#e03030', air:true,
+    burst(s,r,c){
+      cannonBurst(c, r, 110, { sp:[0.2,1.4], g:0.015, drag:0.9, life:[1,2], chars:['*'], art:'[*]',
+        col:()=>cannonRand(['#e03030','#30a050','#f0f0e8','#ffd040']), settle:'any', kind:'cards' });
+      cannonAddObj({ temp:true, x:c, y:streetRow-2, art:[],
+        say:[[null,15],["Hope you're well!!",30],[null,10],["Hope you're well!!",30],[null,10],["Hope you're well!! x",30],
+             [null,10],['Long time no hear!!',30],[null,10],["Hope you're well!!!",35]],
+        step(o){ if(o.lastI!==o.sayI){ o.lastI=o.sayI; o.x=15+Math.random()*(COLS-30); } return o.sayI<o.say.length; } }); } },
+  highnote:{ label:"Mariah's high note", desc:"Mariah Carey's high note, fired as an audio projectile on 1 November.", fly:')))', col:'#ff9de2', air:true,
+    trail(s){ cannonFx.push({ x:s.x-2, y:s.y, vx:0, vy:0, g:0, drag:1, life:3, ch:')', col:'#c070b0' }); },
+    burst(s,r,c){
+      // the note goes off: rings of sound spread out from it and every window in the city rattles
+      for(let i=0;i<48;i++){ const a=(i/48)*Math.PI*2, sp=1.1;
+        cannonFx.push({ x:c, y:r, vx:Math.cos(a)*sp*CANNON_ASPECT, vy:Math.sin(a)*sp, g:0, drag:1, life:24,
+          ch:Math.cos(a)>=0?')':'(', col:cannonRand(['#ff9de2','#ffffff','#c9a0ff']) }); }
+      cannonFlickers.push({ l:0, r:COLS-1, t:30 }); cannonShake();
+      cannonAddObj({ temp:true, x:c, y:Math.max(3,r+2), art:[], say:[['AAAAAAAAAAAAAAAAAAAA',30],[null,15],["it's been Christmas since 1 November",40]] }); } },
+  nutcrackers:{ label:'Nutcrackers', desc:'They crack whatever they land on.', fly:'[#]', col:'#e03030',
+    land(s,c){ cannonShake();
+      // cracks run out along the pavement and up the wall of the building it landed by
+      for(let side=-1; side<=1; side+=2){ let cc=c, n=4+((Math.random()*6)|0);
+        while(n--){ cc+=side; cannonStain(streetRow, cc, cannonRand(['v','^','/','\\']), '#d0d0d0', 'crack'); } }
+      const b=cannonNearestBuilding(c, 3, 5);
+      if(b){ let cc=b.c, r=streetRow-1, n=3+((Math.random()*7)|0);
+        while(n-- && r>b.roof){ cannonStain(r, cc, (r&1)?'/':'\\', '#d0d0d0', 'crack'); r--; cc+=((r&1)?1:-1)*(Math.random()<0.5?1:0); } }
+      cannonAddObj({ x:c, art:[' _ ','|#|','(o)','[=]',' H '],
+        col:(ch,i)=>i<=1?'#5060c0':i===2?'#f0d8c0':i===3?(ch==='='?'#ffffff':'#e03030'):'#f0f0f0',
+        say:[['*CRACK*',12]],
+        step(o){ if(o.sayI>=o.say.length && !o.quipT && Math.random()<0.003) cannonSay(o, cannonRand(['*crack*','got any walnuts?','*CRACK*']), 18); } }); } },
+  hands:{ label:'Mannequin hands', desc:"They'd point in slightly different directions, and every one would be pointing at you.", fly:'m>', col:'#f0d0b0', air:true,
+    burst(s,r,c){ cannonDrop(c, r, 14, { sp:[0.2,1.4], g:0.04, drag:0.93, ch:'m', col:'#f0d0b0', settle:'any', onLand:(cc,rr)=>cannonAddHand(rr,cc) }); } },
+};
+
+const cannonOpts={ammo:'ball', angle:45, power:5, shots:1};   // the cannon sits on the left and only fires right
+try{
+  const saved=JSON.parse(localStorage.getItem('cannonOpts')||'null');
+  if(saved && typeof saved==='object'){
+    if(CANNON_AMMO.hasOwnProperty(saved.ammo)) cannonOpts.ammo=saved.ammo;
+    if(saved.angle>=10 && saved.angle<=85) cannonOpts.angle=Math.round(saved.angle);
+    if(saved.power>=1 && saved.power<=10) cannonOpts.power=Math.round(saved.power);
+    if([1,3,5].includes(saved.shots)) cannonOpts.shots=saved.shots;
+  }
+}catch(e){}
+function cannonSaveOpts(){ try{ localStorage.setItem('cannonOpts', JSON.stringify(cannonOpts)); }catch(e){} }
+
+// where the cannon sits this frame: near the left edge, facing right (depends on COLS)
+function cannonGeom(){
+  const dir=1, x0=Math.max(3,Math.floor(COLS*0.06));
+  const px=x0+3, py=streetRow-3;                       // barrel pivot, on top of the carriage
+  const a=cannonOpts.angle*Math.PI/180, ca=Math.cos(a)*CANNON_ASPECT*dir, sa=Math.sin(a);
+  return { dir, x0, px, py, ca, sa, mx:px+ca*5, my:py-sa*5 };
+}
+function cannonFire(){
+  if(phase!=='intro') return false;
+  const n=cannonOpts.shots;
+  for(let i=0;i<n;i++) cannonQueue.push({ delay:i*3, spread: n>1 ? (i-(n-1)/2)*4 : 0, pw: n>1 ? (Math.random()-0.5)*0.6 : 0 });
+  pickerAutoHide();                                      // on phones, get the picker out of the way of the shot
+  return true;
+}
+function cannonLaunch(q){
+  const G=cannonGeom();
+  const a=Math.min(89,Math.max(1,cannonOpts.angle+q.spread))*Math.PI/180;
+  // power scales with the screen: at 45°, power 1 lands about a quarter of the way across the
+  // city and power 10 near the far edge, whether that's 64 columns on a phone or 240 on a monitor
+  const range=COLS*(0.15+0.085*(cannonOpts.power+q.pw));
+  let s=Math.sqrt(range*CANNON_G/CANNON_ASPECT);
+  // ...and the top of the arc always stays on screen, so air bursts can be seen on short screens
+  const room=Math.max(4, G.my-1), vy0=Math.sin(a)*s;
+  if(vy0*vy0/(2*CANNON_G)>room) s*=Math.sqrt(2*CANNON_G*room)/vy0;
+  cannonShots.push({ x:G.mx, y:G.my, vx:Math.cos(a)*s*CANNON_ASPECT*G.dir, vy:-Math.sin(a)*s, ammo:cannonOpts.ammo, age:0, bounces:0 });
+  // muzzle flash + smoke
+  for(let i=0;i<9;i++){
+    const flashy=i<4;
+    cannonFx.push({ x:G.mx, y:G.my, vx:(Math.random()-0.5)*1.4+G.dir*0.5, vy:-Math.random()*0.7, g:flashy?0.05:-0.02, drag:0.85,
+      life:flashy?3+((Math.random()*3)|0):6+((Math.random()*6)|0), ch:flashy?'*':cannonRand(['o','.',"'"]), col:flashy?'#ffb030':'#8a8f99' });
+  }
+}
+
+function cannonStep(){
+  if(cityGridArr.length!==ROWS) return;
+  const size=ROWS+'x'+COLS;                               // a resize rebuilds the city, so everything left lying around no longer fits
+  if(size!==cannonSize){ cannonReset(); cannonSize=size; }
+  cannonTick++;
+  for(let i=cannonQueue.length-1;i>=0;i--){ if(--cannonQueue[i].delay<0){ cannonLaunch(cannonQueue[i]); cannonQueue.splice(i,1); } }
+
+  // shots in flight: they pass in front of the buildings and only ever land on the street
+  for(let i=cannonShots.length-1;i>=0;i--){
+    const s=cannonShots[i], A=CANNON_AMMO[s.ammo]; s.age++;
+    if(A.trail) A.trail(s);
+    const px=s.x, py=s.y;
+    s.x+=s.vx; s.y+=s.vy; s.vy+=CANNON_G;
+    const r=Math.round(s.y), c=Math.round(s.x);
+    if(A.air && s.vy>=0 && s.age>3){ A.burst(s, r, c); cannonShots.splice(i,1); continue; }
+    if(c<-3||c>COLS+3){ cannonShots.splice(i,1); continue; }
+    if(r<streetRow) continue;
+    if(A.bounce && s.bounces<A.bounce && Math.abs(s.vy)>=0.5){
+      s.x=px; s.y=py; s.vy=-Math.abs(s.vy)*0.45; s.vx*=0.7; s.bounces++;
+      continue;
+    }
+    A.land(s, Math.max(1,Math.min(COLS-2,Math.round(px))));
+    cannonShots.splice(i,1);
+  }
+
+  // particles; ones with `settle` come to rest as residue instead of fading out
+  for(let i=cannonFx.length-1;i>=0;i--){
+    const f=cannonFx[i];
+    f.vx*=f.drag; f.vy=f.vy*f.drag+f.g; f.x+=f.vx; f.y+=f.vy;
+    if(f.talkLines){ if(f.talkT>0) f.talkT--; else if(Math.random()<0.05){ f.talkT=8; f.text=cannonRand(f.talkLines); } }
+    if(f.settle){
+      if(f.x<-0.5 || f.x>COLS-0.5){ cannonFx.splice(i,1); continue; }
+      const r=Math.round(f.y), c=Math.round(f.x);
+      // bouncy things (marbles, orbeez) bounce a few times, then roll along the pavement until they stop
+      if(r>=streetRow && f.bounce){
+        if((f.bounces||0)<f.bounce && Math.abs(f.vy)>0.3){ f.y=streetRow-0.6; f.vy=-Math.abs(f.vy)*0.55; f.vx*=0.85; f.bounces=(f.bounces||0)+1; continue; }
+        if(Math.abs(f.vx)>0.06){ f.y=streetRow; f.vy=0; f.g=0; f.vx*=(f.friction||0.96); continue; }
+      }
+      // 'any' settlers can also catch on any rooftop, ledge, window or wall they drift in front of
+      const onBuilding = f.settle==='any' && r>=0 && r<streetRow && cityGridArr[r] && cityGridArr[r][c]!==" " && Math.random()<0.07;
+      if(r>=streetRow || onBuilding){
+        const rr=Math.min(r,streetRow), art=f.art||f.ch;
+        if(f.onLand){ f.onLand(Math.max(1,Math.min(COLS-2,c)), rr); cannonFx.splice(i,1); continue; }
+        for(let j=0;j<art.length;j++){
+          const ch = f.kind==='glitter' ? cannonRand(['.','.','.',',',"'",'*']) : art[j];
+          cannonStain(rr, c+j, ch, f.col, f.kind, f.twinkle||f.glint);   // glint: only sparkles once it's at rest
+        }
+        cannonFx.splice(i,1);
+      }
+      continue;
+    }
+    if(--f.life<=0 || f.y>ROWS || f.y<-3 || f.x<-4 || f.x>COLS+2) cannonFx.splice(i,1);
+  }
+  if(cannonFx.length>CANNON_FX_MAX) cannonFx.splice(0, cannonFx.length-CANNON_FX_MAX);
+
+  // things that stay in the city: run their scripts and behaviour
+  for(let i=cannonObjs.length-1;i>=0;i--){
+    const o=cannonObjs[i]; o.t++;
+    if(o.say && o.sayI<o.say.length && --o.sayT<=0){ o.sayI++; if(o.sayI<o.say.length) o.sayT=o.say[o.sayI][1]; }
+    if(o.quipT && --o.quipT<=0) o.quip=null;
+    let keep = o.step ? o.step(o)!==false : true;
+    if(o.temp && !o.step && o.sayI>=o.say.length) keep=false;
+    if(!keep) cannonObjs.splice(i,1);
+  }
+
+  // bees, wasps and gulls: wander around a drifting home point, then leave when they've had enough
+  for(let i=cannonCritters.length-1;i>=0;i--){
+    const b=cannonCritters[i], K=CANNON_CRITTERS[b.kind];
+    if(b.perched){                                        // a gull sitting on a roof, decorating the wall below
+      if(Math.random()<0.004){
+        b.streak=Math.min(6,(b.streak||0)+1);
+        for(let k=0;k<b.streak;k++){ const r=b.roofRow+k; if(r<streetRow) cannonStain(r, b.x, Math.random()<0.6?':':'|', '#e8e8e8', 'droppings'); }
+      }
+      if(b.talkT>0) b.talkT--;
+      else if(Math.random()<K.talk*0.5){ b.talkT=10; b.text=cannonRand(K.lines); }
+      continue;
+    }
+    if(b.landing){                                        // gliding in to its rooftop
+      const dx=b.landing.x-b.x, dy=b.landing.y-b.y, d=Math.hypot(dx,dy);
+      if(d<1){ b.x=b.landing.x; b.y=b.landing.y; b.roofRow=b.landing.y+1; b.perched=true; b.landing=null; }
+      else { b.x+=dx/d*Math.min(d,1.6); b.y+=dy/d*Math.min(d,0.8); }
+      continue;
+    }
+    if(b.kind==='gull' && b.life<=0){                     // tired of flying: find a rooftop instead of leaving
+      for(let tries=0; tries<12 && !b.landing; tries++){
+        const c=3+((Math.random()*(COLS-6))|0), roof=cannonRoof(c);
+        if(roof>=2 && streetRow-roof>=4) b.landing={ x:c, y:roof-1 };
+      }
+      if(b.landing) continue;
+    }
+    if(b.life-- > 0){
+      if(b.slot){ b.hx=b.slot.o.x+b.slot.dx; b.hy=b.slot.o.y+b.slot.dy; }   // holding position in formation
+      else if(!b.hive){                                  // hive dwellers stay put; everyone else drifts about
+        b.hx=Math.max(5,Math.min(COLS-5, b.hx+(Math.random()-0.5)*1.5));
+        b.hy=Math.max(2,Math.min(Math.max(3,(streetRow-3)*K.sky), b.hy+(Math.random()-0.5)*0.5));
+      }
+      if(K.damp){ b.vx*=K.damp; b.vy*=K.damp; }
+      b.vx+= (Math.random()-0.5)*K.jit*CANNON_ASPECT + (b.hx-b.x)*K.hom;
+      b.vy+= (Math.random()-0.5)*K.jit*0.5 + (b.hy-b.y)*K.hom;
+      const mx=K.sp*CANNON_ASPECT, my=K.sp*0.5;
+      b.vx=Math.max(-mx,Math.min(mx,b.vx)); b.vy=Math.max(-my,Math.min(my,b.vy));
+      b.x+=b.vx; b.y+=b.vy;
+      if(b.y<0){ b.y=0; b.vy=Math.abs(b.vy); }
+      if(b.y>streetRow-1){ b.y=streetRow-1; b.vy=-Math.abs(b.vy); }
+      if(b.talkT>0) b.talkT--;
+      else if(Math.random()<K.talk){ b.talkT=10; b.text=cannonRand(K.lines); }
+    } else {
+      b.talkT=0; b.vy=-0.6; b.x+=b.vx; b.y+=b.vy;
+      if(b.y<-1 || b.x<-2 || b.x>COLS+2) cannonCritters.splice(i,1);
+    }
+  }
+
+  if(cannonTan && ++cannonTan.t>=cannonTan.life) cannonTan=null;
+  for(let i=cannonFlickers.length-1;i>=0;i--) if(--cannonFlickers[i].t<=0) cannonFlickers.splice(i,1);
+
+  // snails: inch along whatever they're on, turning back at the edge of a wall, leaving a silvery trail
+  for(const s of cannonSnails){
+    const nx=s.x+s.dir*s.spd, ahead=Math.round(nx+s.dir);
+    const onWall=s.r<streetRow;
+    const blocked = ahead<1 || ahead>COLS-2 || (onWall && (!cityGridArr[s.r] || cityGridArr[s.r][ahead]===" "));
+    if(blocked){ s.dir=-s.dir; continue; }
+    s.x=nx;
+    const c=Math.round(s.x);
+    if(c!==s.lastC){ cannonStain(s.r, s.lastC, '.', '#7a8a98', 'slime'); s.lastC=c; }
+  }
+}
+
+function cannonPut(grid,mg,r,c,ch,col){ if(r<0||r>=ROWS||c<0||c>=COLS) return; setCh(grid,r,c,ch); setMode(mg,r,c,col); }
+function cannonDraw(grid,mg){
+  if(!streetRow) return;
+  const G=cannonGeom();
+  // windows first: rattling where a piano / cannonball landed, durian blackout, Blobby's flashing
+  for(const f of cannonFlickers) cannonWindows(grid,mg,f.l,f.r,()=>{ const q=Math.random(); return q<0.4?'#22262e':q<0.6?'#ffffff':null; });
+  for(const o of cannonObjs){ if(!o.windows) continue; const w=o.windows(o); if(w) cannonWindows(grid,mg,w.l,w.r,w.col); }
+  // fake tan: spreads out from where it burst, then fades a few buildings at a time
+  if(cannonTan){
+    const T=cannonTan, R=T.t*3, left=T.life-T.t;
+    for(let r=0;r<streetRow;r++){ const row=grid[r], mrow=mg[r]; if(!row||!mrow) continue;
+      for(let c=Math.max(0,T.x-R); c<=Math.min(COLS-1,T.x+R); c++){
+        if(row[c]===" " || mrow[c]!=='city') continue;
+        if(left<120 && ((r*131+c*71)%120)>left) continue;
+        mrow[c]=((r*7+c)%5===0)?'#ffb060':'#ff8c1a';
+      }
+    }
+  }
+  // residue, under everything else
+  for(const s of cannonStains.values()){
+    if(s.twinkle){                                        // glitter catches the light now and then
+      const sparkle=Math.random();
+      if(sparkle<0.04) cannonPut(grid,mg,s.r,s.c,'*','#ffffff');
+      else cannonPut(grid,mg,s.r,s.c,s.ch, sparkle<0.12 ? '#ffffff' : s.col);
+    } else if(s.kind==='orbeez'){                         // water beads swell as they sit there
+      const age=cannonTick-s.born;
+      cannonPut(grid,mg,s.r,s.c, age<80 ? '.' : age<220 ? 'o' : 'O', s.col);
+    } else if(s.kind==='cement'){                         // dark and wet, then it sets pale
+      const age=cannonTick-s.born;
+      cannonPut(grid,mg,s.r,s.c,s.ch, age<50 ? '#6b6f77' : age<70 ? '#9a9a98' : '#c4c0b6');
+    } else cannonPut(grid,mg,s.r,s.c,s.ch,s.col);
+  }
+  // carriage and wheels
+  const carriage=[" /###\\ ","(O)=(O)"];
+  for(let i=0;i<carriage.length;i++) for(let j=0;j<CANNON_W;j++){
+    const ch=carriage[i][j]; if(ch===" ") continue;
+    cannonPut(grid,mg,streetRow-2+i,G.x0+j,ch, (ch==='O'||ch==='('||ch===')')?'#a0703a':'#8a5a2b');
+  }
+  // barrel, drawn along the current aim
+  const bch = cannonOpts.angle<25 ? '=' : cannonOpts.angle<65 ? (G.dir>0?'/':'\\') : '|';
+  cannonPut(grid,mg,G.py,G.px,'@','#e0b050');
+  for(let k=1;k<=4;k++) cannonPut(grid,mg,Math.round(G.py-G.sa*k),Math.round(G.px+G.ca*k),bch,'#d4a24a');
+  // things left in the city, and what they have to say about it
+  const bubbles=[];
+  for(const o of cannonObjs){
+    const art=typeof o.art==='function' ? o.art(o) : o.art;
+    const h=art.length, w=art.reduce((m,l)=>Math.max(m,l.length),0);
+    const left=Math.round(o.x)-Math.floor(w/2), top=Math.round(o.y)-h+1;
+    for(let i=0;i<h;i++) for(let j=0;j<art[i].length;j++){
+      const ch=art[i][j]; if(ch!==" ") cannonPut(grid,mg,top+i,left+j,ch,o.col(ch,i,o,j));
+    }
+    const text=o.quip || (o.say && o.sayI<o.say.length ? o.say[o.sayI][0] : null);
+    if(text) bubbles.push([Math.round(o.x), top, text]);
+  }
+  for(const b of cannonCritters){
+    const K=CANNON_CRITTERS[b.kind], f=b.perched ? 0 : ((cannonTick+b.seed)>>1)&1;   // perched gulls stop flapping
+    cannonPut(grid,mg,Math.round(b.y),Math.round(b.x),K.frames[f],K.cols[f]);
+    if(b.talkT>0) bubbles.push([Math.round(b.x), Math.round(b.y), b.text]);
+  }
+  for(const s of cannonSnails){
+    const c=Math.round(s.x);
+    cannonPut(grid,mg,s.r,c-s.dir,'_','#a8b098');
+    cannonPut(grid,mg,s.r,c,'@','#c08850');
+  }
+  // mannequin hands: each points (give or take) at you, i.e. at the mouse pointer, or out at the viewer
+  for(const h of cannonHands){
+    const t=cannonPointer || { r:ROWS+20, c:cx };
+    const a=Math.atan2(t.r-h.r, (t.c-h.c)/CANNON_ASPECT)+h.jit;
+    const oct=((Math.round(a/(Math.PI/4))%8)+8)%8;
+    const F=[['>',0,1],['\\',1,1],['|',1,0],['/',1,-1],['<',0,-1],['\\',-1,-1],['|',-1,0],['/',-1,1]][oct];
+    cannonPut(grid,mg,h.r,h.c,'m','#f0d0b0');
+    cannonPut(grid,mg,h.r+F[1],h.c+F[2],F[0],'#f0d0b0');
+  }
+  for(const s of cannonShots){
+    const A=CANNON_AMMO[s.ammo], left=Math.round(s.x)-Math.floor(A.fly.length/2);
+    for(let j=0;j<A.fly.length;j++) if(A.fly[j]!==" ") cannonPut(grid,mg,Math.round(s.y),left+j,A.fly[j],A.col);
+  }
+  for(const f of cannonFx){
+    const r=Math.round(f.y), c=Math.round(f.x);
+    if(f.twinkle){                                        // airborne glitter: flicker shape and colour
+      if(Math.random()<0.15) continue;
+      cannonPut(grid,mg,r,c, Math.random()<0.3?cannonRand(['*','+','.',"'"]):f.ch, Math.random()<0.25?'#ffffff':f.col);
+    } else if(f.art){ for(let j=0;j<f.art.length;j++) cannonPut(grid,mg,r,c+j,f.art[j],f.col); }
+    else cannonPut(grid,mg,r,c,f.ch,f.col);
+    if(f.talkLines && f.talkT>0) bubbles.push([c, r, f.text]);   // e.g. dummies laughing on the way down
+  }
+  for(const b of bubbles) mtDrawBubble(grid,mg,b[0],b[1],b[2]);   // speech on top of everything
+}
+
 // ---- structural collapse: unsupported building chunks fall / crumble ----
 // Gravity-settles each column of the *base* city so buildings that had their
 // lower floors destroyed topple down instead of floating. Mutates cityGridArr.
@@ -2710,6 +3642,9 @@ function mushroom(t,waveR){
 }
 
 let phase,bombRow,mt,groundRow,dmg,introT,timer=null;
+// the method picker's switch: 'city' (launch a destruction method) or 'cannon' (aim and fire the cannon)
+let pickerMode='city';
+try{ if(localStorage.getItem('pickerMode')==='cannon') pickerMode='cannon'; }catch(e){}
 let waveX=0, attackMode='nuke', ft=0, waveStarted=false;   // attackMode: nuke/tsunami/asteroid
 const maxDmg=()=>Math.floor(COLS/2)+2;
 
@@ -2818,7 +3753,11 @@ const METHOD_FILES = {
   95: 'redbull.js',
   96: 'doommusic.js',
   97: 'bigbird.js',
-  98: 'grimace.js'
+  98: 'grimace.js',
+  99: 'jingleimpact.js',
+  100: 'snowman.js',
+  101: 'polarexpress.js',
+  102: 'spirited.js'
 };
 function registerMethod(id, def){
   methodDefs[id] = def;
@@ -2839,6 +3778,19 @@ function loadMethodScript(file, cb){
 
 // ---- helpers shared by more than one method (kept in core so no method file
 // needs another method's file loaded just to call one of these) ----
+// the city's buildings as [left, right] column spans. Read from their walls at street level: a
+// building's ground floor has a '|' wall at each edge and never one inside (dark windows leave gaps in
+// it, so gaps can't be used), so pairing up the walls finds whole buildings. One cut off by the right
+// edge of the screen runs to the edge.
+function cityBuildingSpans(){
+  const base=cityGridArr[streetRow-1]||"", out=[];
+  for(let c=0;c<COLS;c++){
+    if(base[c]!=="|") continue;
+    let e=c+1; while(e<COLS && base[e]!=="|") e++;
+    out.push([c, Math.min(e,COLS-1)]); c=e;
+  }
+  return out;
+}
 function titanicDemolish(bx){
   if(cityGridArr.length!==ROWS) return;
   const bxi=Math.round(bx);
@@ -2876,8 +3828,9 @@ const rubberPersonSprite=[" o ","/|\\","/ \\"];
 function reset(){
   clearTimeout(timer); clearInterval(cycleTimer); resize();
   try{ history.replaceState(null,'',location.pathname); }catch(e){}
-  cityGridArr=buildCity(); spawnPlanes(); spawnRain(); spawnTrain();
+  cityGridArr=buildCity(); spawnPlanes(); spawnRain(); spawnTrain(); cannonReset();
   WantedSystem.reset();
+  setTimeout(syncCannonPanel, 0);                         // re-enable FIRE once phase is back to intro
   bombRow=0; mt=0; dmg=0; phase='intro'; introT=ROWS; groundRow=6;
   waveX=0; attackMode='nuke'; waveStarted=false;
   Object.values(methodDefs).forEach(d => { if(d.resetFn) d.resetFn(); });
@@ -3094,12 +4047,22 @@ function paintCmd2(){
     if(phase==='intro'){ sub.textContent="CLICK / PRESS ANY KEY — CAN YOU TELL ME HOW TO GET..."; sub.style.color="#ffe040"; sub.style.textShadow="0 0 8px #ff8a1a"; } }
   else if(cmdColor===98){ cmd.style.color="#a050e0"; cmd.style.textShadow="0 0 18px #ff70d0";
     if(phase==='intro'){ sub.textContent="CLICK / PRESS ANY KEY — TRY THE NEW SHAKE"; sub.style.color="#c890ff"; sub.style.textShadow="0 0 8px #ff70d0"; } }
+  else if(cmdColor===99){ cmd.style.color="#ff3030"; cmd.style.textShadow="0 0 18px #30c050";
+    if(phase==='intro'){ sub.textContent="CLICK / PRESS ANY KEY — HO HO HOLD ON"; sub.style.color="#ff8080"; sub.style.textShadow="0 0 8px #30a050"; } }
+  else if(cmdColor===100){ cmd.style.color="#e8f6ff"; cmd.style.textShadow="0 0 18px #40a0ff";
+    if(phase==='intro'){ sub.textContent="CLICK / PRESS ANY KEY — BUILD A SNOWMAN"; sub.style.color="#bfe6ff"; sub.style.textShadow="0 0 8px #40a0ff"; } }
+  else if(cmdColor===101){ cmd.style.color="#ffd040"; cmd.style.textShadow="0 0 18px #b03a3a";
+    if(phase==='intro'){ sub.textContent="CLICK / PRESS ANY KEY — ALL ABOARD"; sub.style.color="#ffd040"; sub.style.textShadow="0 0 8px #b03a3a"; } }
+  else if(cmdColor===102){ cmd.style.color="#ffd040"; cmd.style.textShadow="0 0 18px #c03030";
+    if(phase==='intro'){ sub.textContent="CLICK / PRESS ANY KEY — GOOD AFTERNOON"; sub.style.color="#ffd040"; sub.style.textShadow="0 0 8px #c03030"; } }
   else{ cmd.style.color="#f00"; cmd.style.textShadow="0 0 18px #f00";
     if(phase==='intro'){ sub.textContent="CLICK / PRESS ANY KEY — DROP THE BOMB"; sub.style.color="#ff5030"; sub.style.textShadow="0 0 8px #f00"; } }
+  // with the picker switched to Cannon, a click or keypress fires the cannon instead, so say so
+  if(pickerMode==='cannon' && phase==='intro'){ sub.textContent="CLICK / PRESS ANY KEY — FIRE THE CANNON"; sub.style.color="#ff9050"; sub.style.textShadow="0 0 8px #ff5020"; }
 }
 function startCycle(){
   cmdColor=0; paintCmd2();
-  cycleTimer=setInterval(()=>{ if(phase!=='intro')return; cmdColor=(cmdColor+1)%99; paintCmd2(); }, 2500);
+  cycleTimer=setInterval(()=>{ if(phase!=='intro')return; do{ cmdColor=(cmdColor+1)%103; } while(SEASONAL_OFF.has(String(cmdColor))); paintCmd2(); }, 2500);
 }
 
 // build a mode grid for a city-based scene, tagging planes + optional bomb + rain
@@ -3122,6 +4085,7 @@ function loop(){
   if(phase==='intro'){
     scene.style.textShadow="0 0 6px #38f";
     flickerLights();
+    cannonStep();                           // move the cannon's shots and effects (drawn over the city, never changing it)
     const g=renderCity(null,0);
     stepRain();
     const mg=modeGridFill(ROWS,COLS,'city');
@@ -3129,6 +4093,7 @@ function loop(){
     stepTrain(); drawTrain(g,mg);           // moving subway train
     stepPlanes(); drawPlanes(g);
     for(const p of planes){const xi=Math.round(p.x);for(let j=0;j<p.art.length;j++)if(p.art[j]!==" ")setMode(mg,p.y,xi+j,'plane');}
+    cannonDraw(g,mg);                       // the cannon, its shots and their aftermath
     scene.innerHTML=paint(g,mg,'city');
     // subtitle prompt is set by paintCmd2() to match the flashing colour
     timer=setTimeout(loop,110);
@@ -3138,9 +4103,15 @@ function loop(){
 }
 
 
-function armDrop(){
-
+function armDrop(e){
+  // in Cannon mode a keypress fires the cannon, unless it was meant for one of the picker's own controls
+  if(e && e.type==='keydown' && pickerMode==='cannon'){
+    if(phase==='intro' && !e.repeat && !(e.target && e.target.closest && e.target.closest('#methodBox'))) cannonFire();
+    return;
+  }
   if(phase!=='intro')return;
+  cannonHover(false);
+  pickerAutoHide();                // on phones, the picker comes back minimised after RESET
   clearInterval(cycleTimer);
   clearTimeout(timer);            // cancel the pending intro frame; we restart the chain cleanly
   recordDestruction(cmdColor);
@@ -3208,6 +4179,11 @@ function stageTap(e){
   if(e.target && e.target.closest && e.target.closest('#methodBox'))return;   // handled above
   if(e.target && e.target.closest && e.target.closest('#statsOverlay'))return; // stats panel
   if(e.target && e.target.closest && e.target.closest('#shareBox'))return;   // share button/menu
+  // clicking / tapping the cannon itself switches the picker to its controls
+  const pt=(e.changedTouches && e.changedTouches[0]) || e;
+  if(pickerMode!=='cannon' && pt && typeof pt.clientX==='number' && overCannon(pt.clientX, pt.clientY)){ cannonHover(false); setPickerMode('cannon'); return; }
+  // in Cannon mode, a tap anywhere on the city fires the cannon rather than launching a method
+  if(pickerMode==='cannon'){ if(phase==='intro') cannonFire(); return; }
   armDrop();
 }
 document.body.addEventListener('click', stageTap);
@@ -3219,7 +4195,7 @@ const randomBtn=document.getElementById('randomBtn');
 randomBtn.addEventListener('click', (e)=>{
   e.stopPropagation();
   reset();
-  const ids=Object.keys(methodNames);
+  const ids=Object.keys(methodNames).filter(id=>!SEASONAL_OFF.has(id));
   cmdColor=parseInt(ids[(Math.random()*ids.length)|0],10);
   paintCmd2();
   armDrop();
@@ -3254,6 +4230,155 @@ shareSiteBtn.addEventListener('click', (e)=>{
   doShare(getShareableURL(), 'sudo.me.uk');
 });
 document.body.addEventListener('click', ()=>{ shareMenu.classList.add('hidden'); });
+
+// ---- the cannon's controls: shown in the method picker when it's switched to Cannon ----
+const cannonPanel=document.getElementById('mbCannon'), mbCity=document.getElementById('mbCity'),
+      cannonModeBtn=methodBox.querySelector('.modeBtn[data-mode="cannon"]'),
+      cannonMsg=document.getElementById('cannonMsg'), cannonFireBtn=document.getElementById('cannonFireBtn'),
+      cannonAngle=document.getElementById('cannonAngle'), cannonPower=document.getElementById('cannonPower'),
+      cannonAngleVal=document.getElementById('cannonAngleVal'), cannonPowerVal=document.getElementById('cannonPowerVal');
+const CANNON_HINT='Pick your ammo, set the angle and power, then FIRE (or click anywhere on the city).';
+// ammo grouped into categories: a row of tabs, and the buttons for the chosen category below it
+const CANNON_CATS=[
+  { id:'classic',  label:'Classic',      ammo:['ball','bowling','firework','piano','sofa','car'] },
+  { id:'food',     label:'Food & drink', ammo:['melon','custard','durian','beans','mayo','bread','yoghurt','tea'] },
+  { id:'animals',  label:'Animals',      ammo:['bees','wasps','orgwasps','gulls','pigeons','lobsters','eels','cats','snails'] },
+  { id:'mess',     label:'Mess',         ammo:['glitter','confetti','cement','tan','lego','orbeez','marbles','duck'] },
+  { id:'gross',    label:'Gross',        ammo:['teeth','toenails','hair','earwax','socks'] },
+  { id:'creepy',   label:'Creepy',       ammo:['dolls','dummies','hands','blobby'] },
+  { id:'personal', label:'Personal',     ammo:['history','reports','mixtape','phones'] },
+  // seasonal: only offered from 15 November to 31 December (the viewer's local date)
+  { id:'christmas', label:'Christmas',   ammo:['jumper','crackerjokes','elves','sprouts','xmascards','highnote','nutcrackers'],
+    season: christmasSeason },
+];
+// anything added to CANNON_AMMO without a category still shows up, under "Other";
+// out-of-season categories are dropped, and a saved ammo choice from one falls back to the cannonball
+(function(){
+  const listed=new Set(CANNON_CATS.flatMap(c=>c.ammo));
+  const rest=Object.keys(CANNON_AMMO).filter(id=>!listed.has(id));
+  if(rest.length) CANNON_CATS.push({ id:'other', label:'Other', ammo:rest });
+  for(let i=CANNON_CATS.length-1;i>=0;i--) if(CANNON_CATS[i].season && !CANNON_CATS[i].season()) CANNON_CATS.splice(i,1);
+  CANNON_CATS.forEach(c=>{ c.ammo=c.ammo.filter(id=>CANNON_AMMO.hasOwnProperty(id)); });
+  if(!CANNON_CATS.some(c=>c.ammo.includes(cannonOpts.ammo))) cannonOpts.ammo='ball';
+})();
+function cannonCatOf(ammo){ const c=CANNON_CATS.find(c=>c.ammo.includes(ammo)); return c ? c.id : CANNON_CATS[0].id; }
+let cannonCat=cannonCatOf(cannonOpts.ammo);
+(function(){
+  const tabs=cannonPanel.querySelector('.cTabs'), box=cannonPanel.querySelector('.cChoices[data-opt="ammo"]');
+  for(const cat of CANNON_CATS){
+    const t=document.createElement('button'); t.setAttribute('data-cat', cat.id); t.textContent=cat.label;
+    t.addEventListener('click', ()=>{ cannonCat=cat.id; syncCannonPanel(); });
+    tabs.appendChild(t);
+    for(const id of cat.ammo){
+      const b=document.createElement('button'); b.setAttribute('data-val', id); b.setAttribute('data-cat', cat.id);
+      b.textContent=CANNON_AMMO[id].label; box.appendChild(b);
+    }
+  }
+})();
+function syncCannonPanel(){
+  cannonPanel.querySelectorAll('.cTabs button').forEach(t=>t.setAttribute('aria-pressed', String(t.getAttribute('data-cat')===cannonCat)));
+  cannonPanel.querySelectorAll('.cChoices[data-opt="ammo"] button').forEach(b=>b.classList.toggle('cHide', b.getAttribute('data-cat')!==cannonCat));
+  document.getElementById('cannonDesc').textContent=CANNON_AMMO[cannonOpts.ammo].desc;
+  cannonPanel.querySelectorAll('.cChoices').forEach(group=>{
+    const opt=group.getAttribute('data-opt');
+    group.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed', String(b.getAttribute('data-val')===String(cannonOpts[opt]))));
+  });
+  cannonAngle.value=cannonOpts.angle; cannonAngleVal.textContent=cannonOpts.angle+'°';
+  cannonPower.value=cannonOpts.power; cannonPowerVal.textContent=cannonOpts.power+' / 10';
+  const ready=phase==='intro';
+  cannonFireBtn.disabled=!ready;
+  cannonMsg.textContent=ready ? CANNON_HINT : 'The city is busy being destroyed. Press RESET to bring the cannon back.';
+  cannonMsg.classList.toggle('warn', !ready);
+}
+// the picker's switch: City Wide (pick a destruction method) or Cannon (the cannon's controls).
+// In Cannon mode, tapping the city or pressing a key fires the cannon instead of launching a method.
+// minimising the picker (remembered per browser). On phones and touch screens it minimises itself when
+// you fire the cannon or launch a city-wide method, so the city gets the whole screen.
+const pickerCompact=window.matchMedia('(max-width: 720px), (hover: none)');
+const mbMinBtn=methodBox.querySelector('.mbMin'), mbMiniMode=methodBox.querySelector('.mbMiniMode');
+let pickerMini=false;
+try{ pickerMini=localStorage.getItem('pickerMini')==='1'; }catch(e){}
+function setPickerMini(on){
+  pickerMini=!!on;
+  methodBox.classList.toggle('mini', pickerMini);
+  mbMinBtn.innerHTML=pickerMini ? '+' : '&#8211;';
+  mbMinBtn.setAttribute('aria-label', pickerMini ? 'Open the picker' : 'Minimise the picker');
+  mbMinBtn.setAttribute('title', pickerMini ? 'Open' : 'Minimise');
+  mbMinBtn.setAttribute('aria-expanded', String(!pickerMini));
+  mbMiniMode.textContent=' · '+(pickerMode==='cannon' ? 'CANNON' : 'CITY WIDE');
+  try{ localStorage.setItem('pickerMini', pickerMini?'1':'0'); }catch(e){}
+}
+function pickerAutoHide(){ if(pickerCompact.matches && !pickerMini) setPickerMini(true); }
+mbMinBtn.addEventListener('click', (e)=>{ e.stopPropagation(); setPickerMini(!pickerMini); });
+// when minimised, tapping anywhere on the title line opens it again
+methodBox.addEventListener('click', (e)=>{ if(pickerMini){ e.stopPropagation(); setPickerMini(false); } });
+function setPickerMode(mode){
+  pickerMode = mode==='cannon' ? 'cannon' : 'city';
+  methodBox.querySelectorAll('.modeBtn').forEach(b=>b.setAttribute('aria-checked', String(b.getAttribute('data-mode')===pickerMode)));
+  mbCity.hidden = pickerMode!=='city';
+  cannonPanel.hidden = pickerMode!=='cannon';
+  mbMiniMode.textContent=' · '+(pickerMode==='cannon' ? 'CANNON' : 'CITY WIDE');   // shown when minimised
+  try{ localStorage.setItem('pickerMode', pickerMode); }catch(e){}
+  if(pickerMode==='cannon') syncCannonPanel();
+  paintCmd2();                                            // swaps the "click to..." prompt under the command line
+}
+methodBox.querySelectorAll('.modeBtn').forEach(b=>b.addEventListener('click', (e)=>{ e.stopPropagation(); setPickerMode(b.getAttribute('data-mode')); }));
+cannonPanel.querySelectorAll('.cChoices').forEach(group=>{
+  const opt=group.getAttribute('data-opt');
+  group.querySelectorAll('button').forEach(b=>b.addEventListener('click', ()=>{
+    const v=b.getAttribute('data-val');
+    cannonOpts[opt]= opt==='shots' ? parseInt(v,10) : v;
+    cannonSaveOpts(); syncCannonPanel();
+  }));
+});
+cannonAngle.addEventListener('input', ()=>{ cannonOpts.angle=parseInt(cannonAngle.value,10); cannonSaveOpts(); syncCannonPanel(); });
+cannonPower.addEventListener('input', ()=>{ cannonOpts.power=parseInt(cannonPower.value,10); cannonSaveOpts(); syncCannonPanel(); });
+cannonFireBtn.addEventListener('click', (e)=>{ e.stopPropagation(); cannonFire(); });
+
+// ---- hovering the cannon: work out which character cell the pointer is over ----
+const cannonTip=document.getElementById('cannonTip');
+let cannonCharW=0, cannonMeasuredFs=0;
+function sceneCellAt(x, y){
+  const rect=scene.getBoundingClientRect(), fs=parseFloat(getComputedStyle(scene).fontSize)||12;
+  if(fs!==cannonMeasuredFs){                           // measure the real monospace advance once per font size
+    const probe=document.createElement('span'); probe.textContent='M'.repeat(40);
+    scene.appendChild(probe); cannonCharW=probe.getBoundingClientRect().width/40; probe.remove();
+    cannonMeasuredFs=fs;
+  }
+  if(!cannonCharW) return null;
+  const left=rect.left+(rect.width-COLS*cannonCharW)/2;  // each line is COLS wide and centred
+  return { c:Math.floor((x-left)/cannonCharW), r:Math.floor((y-rect.top)/fs) };
+}
+function overCannon(x, y){
+  if(phase!=='intro' || !streetRow) return false;
+  const cell=sceneCellAt(x, y); if(!cell) return false;
+  const G=cannonGeom();
+  return cell.r>=G.py-5 && cell.r<=streetRow-1 && cell.c>=G.x0-1 && cell.c<=G.px+7;
+}
+function cannonHover(on, x, y){
+  cannonTip.classList.toggle('show', on);
+  scene.classList.toggle('overCannon', on);
+  cannonModeBtn.classList.toggle('hint', on && pickerMode!=='cannon');
+  if(!on) return;
+  const w=cannonTip.offsetWidth, h=cannonTip.offsetHeight;
+  cannonTip.style.left=Math.max(10, Math.min(x+14, window.innerWidth-w-10))+'px';
+  cannonTip.style.top=Math.max(10, y-h-12)+'px';
+}
+// the hover tooltip is for real mice only: touch browsers fake a mousemove on every tap
+const cannonCanHover=window.matchMedia('(hover: hover) and (pointer: fine)');
+scene.addEventListener('mousemove', (e)=>{
+  const cell=sceneCellAt(e.clientX, e.clientY); if(cell) cannonPointer=cell;   // the mannequin hands point here
+  if(cannonCanHover.matches) cannonHover(overCannon(e.clientX, e.clientY), e.clientX, e.clientY);
+});
+// on touch screens, the hands point at wherever you last touched
+scene.addEventListener('touchstart', (e)=>{
+  const t=e.touches && e.touches[0]; if(!t) return;
+  const cell=sceneCellAt(t.clientX, t.clientY); if(cell) cannonPointer=cell;
+}, {passive:true});
+scene.addEventListener('mouseleave', ()=>cannonHover(false));
+
+setPickerMode(pickerMode);   // restore whichever side of the switch this visitor used last
+setPickerMini(pickerMini);   // ...and whether they had the picker minimised
 reset();
 if(pendingLaunchMethod!==null){
   cmdColor=pendingLaunchMethod;
