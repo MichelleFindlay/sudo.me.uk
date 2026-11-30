@@ -1,6 +1,6 @@
 # sudo.me.uk
 
-A stupid little ASCII terminal simulator that destroys a procedurally generated city 103 different ways. Pick your poison, watch the chaos animate in glorious green-on-black monospace, then hit reset and do it again.
+A stupid little ASCII terminal simulator that destroys a procedurally generated city 111 different ways. Pick your poison, watch the chaos animate in glorious green-on-black monospace, then hit reset and do it again.
 
 🔗 **Live:** [sudo.me.uk](https://sudo.me.uk)
 
@@ -12,7 +12,7 @@ No backend logic, no database, no point. Just a page that renders everything as 
 
 ## Methods
 
-All 103 methods, in picker order. The four in the Christmas section only appear in the picker from 15 November to 31 December every year (by the visitor's own date); out of season RANDOM skips them too, but their `?m=` links still work. Each has a real, shareable URL at `?m=<#>`.
+All 111 methods, in picker order. The twelve in the Christmas section only appear in the picker from 15 November to 31 December every year (by the visitor's own date); out of season RANDOM skips them too, but their `?m=` links still work. Each has a real, shareable URL at `?m=<#>`.
 
 | # | Method | Category | What happens |
 |---|--------|----------|---------------|
@@ -119,6 +119,14 @@ All 103 methods, in picker order. The four in the Christmas section only appear 
 | 100 | The Snowman | Christmas | A snowman and a boy in pyjamas fly hand in hand over the city. The snowman looks down ("OH NO"), and they tumble out of the sky and crash into the city in a burst of snow, flattening the buildings where they land and some around them. All that's left is a hat, a tangerine, a lot of loose snow, and a boy who wants to go again |
 | 101 | Polar Express | Christmas | A steam train screeches to a halt outside the first house on the street, wobbles, falls over, and rolls end over end through the city, flattening some of the buildings in its way and bouncing past the rest, until it comes to rest upside down at the far end of town, running a little behind schedule |
 | 102 | Spirited | Christmas | Follows the plot of the "Good Afternoon" number (the phrase only, none of the song's lyrics). On a painfully polite Victorian street, a ghost explains to his guest that "good afternoon" is the rudest thing you can say. The guest tries it on a lady (she faints), then gleefully on a vicar, a policeman and a horse. Somebody says it back, and the fury spreads through the street, then the buildings (bobbing and flashing with rage), then a furious dance number, until the most offensive one of all makes the tallest buildings keel over. At ten past six, "good evening" is fine, apparently |
+| 103 | Coca-Cola Lorry | Christmas | The Christmas lorry rolls into town lit up with fairy lights, hits black ice, fishtails, jackknifes and tips over into a row of buildings. Thousands of cans burst and a sticky, fizzing brown tide spreads across the whole city: cars, pigeons and pedestrians get stuck, the squirrels get a sugar rush, and then somebody drops a mint in it |
+| 104 | The Grinch | Christmas | A green, grumpy figure glares down from a snowy mountain behind the city, then comes down it on a rickety sleigh pulled by a reluctant dog. He steals the lights (the city goes dark street by street), stuffs the presents into his sack, then starts stuffing the buildings in too, and drags it all back up the mountain. But the city sings anyway, his heart grows until it breaks the measuring device, and he brings everything back. Except the buildings |
+| 105 | NYE Ball Drop | Christmas | New Year's Eve: a glittering ball on a pole on top of the tallest building, the streets packed with a partying crowd. The countdown starts, the ball slides down its pole, and at three it comes loose, falls, and rolls down the street flattening buildings and squashing (cartoonishly) anyone too slow to get out of the way. It stops just as the clock strikes midnight: fireworks, and HAPPY NEW YEAR |
+| 106 | The Cracker | Christmas | A giant Christmas cracker with far too much gunpowder lies across the middle of the city, with a tug-of-war team on each end. HEAVE. HEAVE! It stretches, and BANG: a good portion of the city goes, and both teams are flung in opposite directions. When the smoke clears, someone reads out the joke (nobody laughs), and then the paper hat, which is enormous, is lowered over the entire city |
+| 107 | Advent Calendar | Christmas | The cursed advent calendar of Netherbridge (pop. fluctuating): the city grows a row of skyscrapers covered in giant numbered doors, scattered like a real advent calendar's, and one opens each day from 1 to 24, each with a small picture of what's behind it: the lights that spell something unfestive, the pigeons in a perfect grid, the clock striking 13, the cat under every lamppost, and the final door, already open, with something inside that says thank you. Then the city boundary creeps in from both edges. It has moved |
+| 108 | Snow Invasion | Christmas | Snow falls in perfectly straight lines and piles up into snowmen all over the city, who all open their glowing red eyes at once. They march on the centre and take the city a building at a time, freezing each one solid with volleys of snowballs until it collapses. The humans fight back with hairdryers and a patio heater, a giant snowman-head mothership arrives with an ice beam, and the city is declared permanent winter. Then, on Boxing Day, it rains |
+| 109 | Jack | Christmas | Christmas, invaded by Halloween: a pumpkin-shaped door opens in the city's Christmas tree, and out march a very tall skeleton in a pinstripe suit and everyone he lives with (vampires, a witch, a werewolf, a two-faced mayor, three trick-or-treaters). They decorate the city their way, he takes off in a coffin sleigh behind skeleton reindeer and a glowing-nosed ghost dog, and his presents (snakes, toothy ducks) eat the tree and a good few buildings. The army shoots the sleigh down, he says sorry about the snake, and the real Santa makes it snow |
+| 110 | Violent Night | Christmas | Santa saves the whole city rather than one family. Having a gloomy drink on a rooftop, he watches a gang of mercenaries in balaclavas take the city hostage. They're all on the naughty list, so he finds a sledgehammer and gets involved: bonking mercenaries off the screen, popping up and down chimneys, and standing his ground while the boss fires rockets (a few buildings don't survive). One last swing launches the boss out of the city, the hostages go free, and Santa decides it's worth it after all |
 
 ## The cannon
 
@@ -191,7 +199,7 @@ It scales to the screen: power is relative to the city's width (power 1 lands ab
 
 Everything is rendered as monospace text — a shared procedural city generator builds a skyline, a character-grid painter colors each cell per "mode," and a state machine of animation phases drives each scenario frame by frame. No canvas, no images, no sprites — just strings and `setTimeout`.
 
-Each of the 103 methods lives in its own file under `js/methods/`, fetched only the first time it's actually launched — the page itself just ships the shared engine and a small loader, not all 103 methods' worth of code up front.
+Each of the 111 methods lives in its own file under `js/methods/`, fetched only the first time it's actually launched — the page itself just ships the shared engine and a small loader, not all 111 methods' worth of code up front.
 
 Every method also has a real, shareable URL (`?m=<id>`) that launches it directly, and a share button in the bottom-right corner lets you share either the current destruction or the bare site link.
 
